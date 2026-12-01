@@ -152,6 +152,8 @@ For `minimax-h3`, `first-frame` requires exactly one ordered image and `first-la
 
 ## APIMart Midjourney results and parameters
 
+Select a version from the active provider's `list_models` entry. Niji 8 requires APIMart. When an older canvas selection points at a version not offered by the active provider, the generator displays that provider's default version. An explicit unsupported MCP version returns an error before submission.
+
 APIMart structured fields take precedence over matching prompt flags. Use the Bragi count control for multiple requests. Each Imagine request can return several image candidates. There is no persistent image task in `list_pending_tasks`. If checking or downloading fails, use the APIMart task ID in the error to check the existing job before submitting another request. APIMart's hosted result links are available for 72 hours.
 
 ## BytePlus Seedream 5.5 and Seed Audio 1.5
