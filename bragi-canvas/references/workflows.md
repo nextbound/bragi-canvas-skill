@@ -222,6 +222,12 @@ For voice reference cloning in the Obsidian UI, connect an upstream audio file t
 
 ---
 
+## Midjourney style references on APIMart
+
+1. Enable Midjourney V8.2, niji 7, or niji 8 with APIMart selected.
+2. Connect the style image to the prompt with an incoming arrow. Call `generate` with `mode: "text-to-image"` and `params: { reference_kind: "style" }`.
+3. Follow the outgoing edges once the placeholder clears to find each image candidate.
+
 ## Seed Audio 1.5 on BytePlus
 
 1. Enable `seed-audio-1.5` with a Singapore ModelArk key and confirm its modes using `list_models`.

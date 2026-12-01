@@ -16,8 +16,9 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | Nano Banana Pro | `nano-banana-pro` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image | `aspectRatio` (10), `imageSize` (1K/2K/4K) |
 | Nano Banana 2 | `nano-banana-2` | Gemini / fal.ai / TokenRouter / APIMart | text-to-image | `aspectRatio` (14), `imageSize` (512/1K/2K/4K) |
 | Grok Imagine | `grok-imagine` | xAI / fal.ai | text-to-image, image-ref-to-image | xAI Image 2.0: `aspectRatio` (14 incl. Auto), `resolution` (1K/2K), `quality` (Low/Medium); fal.ai keeps 9 legacy ratios |
-| Midjourney V8.2 | `midjourney-v8` | Legnext | text-to-image | `ar` (10), `resolution` (Standard/2K HD), `stylize` (0–1000), `chaos` (0–100), `style` (Default/Raw), `stop` (10–100), `weird` (0–3000) |
-| Midjourney niji 7 | `midjourney-niji-7` | Legnext | text-to-image | `ar` (7), `stylize` |
+| Midjourney V8.2 | `midjourney-v8` | Legnext / APIMart | text-to-image | `ar`, `resolution`, `stylize`, `chaos`, `style`, `weird`; `stop` on Legnext; `speed` and `reference_kind` on APIMart |
+| Midjourney niji 7 | `midjourney-niji-7` | Legnext / APIMart | text-to-image | `ar`, `stylize`; `speed` and `reference_kind` on APIMart |
+| Midjourney niji 8 | `midjourney-niji-8` | APIMart | text-to-image | `ar`, `resolution`, `stylize`, `chaos`, `style`, `weird`, `speed`, `reference_kind` |
 | Luma Uni-1 | `luma-uni-1` | Luma | text-to-image, image-ref-to-image | `aspectRatio` (5) |
 | FLUX.2 Klein 9B | `flux-2-klein-9b` | BFL / Runpod / fal.ai | text-to-image, image-ref-to-image | `aspectRatio` (9), `targetLongEdge` (1K/2K/3K; Runpod/fal max 2K), provider denoise defaults |
 | Seedream 5.5 | `seedream-5.5` | BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
@@ -44,7 +45,9 @@ Seedream 5.5 uses `dola-seedream-5-5-261028`. It returns one image from text and
 
 Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs. Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all Seedream models. Pro and Flash cap output at 2K and default to JPEG. Only Pro takes `optimizeMode: "fast"`.
 
-Midjourney keeps the stable Bragi model ID `midjourney-v8` while targeting V8.2 through Legnext. Standard output omits `--hd`; 2K HD appends it and is billed by Legnext at 1.5x the Standard rate. V8.2 rejects `--q` / `--quality`, so those controls are not exposed. Explicit Midjourney flags already written in the prompt take precedence over catalogue params.
+On Legnext, Midjourney keeps the stable Bragi model ID `midjourney-v8` while targeting V8.2. Standard output omits `--hd`; 2K HD appends it and is billed by Legnext at 1.5x the Standard rate. Explicit prompt flags take precedence over catalog parameters on Legnext.
+
+On APIMart, V8.2 and niji 8 offer Standard or HD, Relax or Fast, and Default or Raw. Niji 7 also offers Turbo. To use ordered upstream images as style references, pass `reference_kind: "style"`. The default `"image"` treats them as image prompts. APIMart saves the returned candidates separately on the canvas.
 
 FLUX.2 Klein 9B supports text-to-image and single reference image generation through BFL, Runpod, or fal.ai. BFL accepts up to 3K long edge; Runpod and fal.ai are capped at 2K. Bragi applies the provider's denoise-oriented defaults and optional color matching when reference images are used.
 

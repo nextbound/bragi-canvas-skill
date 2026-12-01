@@ -150,6 +150,10 @@ With xAI active, `grok-video` is aggregated: Grok Imagine Video 1.5 handles text
 
 For `minimax-h3`, `first-frame` requires exactly one ordered image and `first-last-frame` requires exactly two. Neither mode may include reference video or audio. Use `image-ref` for images with optional audio, or `video-ref` for video with optional image/audio references. Pika also accepts audio-only input through `video-ref`; APIMart rejects audio-only input. Every MiniMax-H3 prompt is required. APIMart caps prompts at 7000 characters.
 
+## APIMart Midjourney results and parameters
+
+APIMart structured fields take precedence over matching prompt flags. Use the Bragi count control for multiple requests. Each Imagine request can return several image candidates. There is no persistent image task in `list_pending_tasks`. If checking or downloading fails, use the APIMart task ID in the error to check the existing job before submitting another request. APIMart's hosted result links are available for 72 hours.
+
 ## BytePlus Seedream 5.5 and Seed Audio 1.5
 
 Enable each model explicitly in Bragi and activate it in the Singapore ModelArk account. `InvalidEndpointOrModel.NotFound` can mean the model is unavailable to the current account. Check model access before resubmitting. Seed Audio 1.5 is synchronous, so it does not appear in `list_pending_tasks`. A failed download can leave some tracks saved. Inspect outgoing file nodes before submitting another billable request. Seedream 5.5 requires PNG for a transparent background.
