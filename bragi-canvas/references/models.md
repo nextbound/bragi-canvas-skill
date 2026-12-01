@@ -16,10 +16,10 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | Nano Banana Pro | `nano-banana-pro` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image | `aspectRatio` (10), `imageSize` (1K/2K/4K) |
 | Nano Banana 2 | `nano-banana-2` | Gemini / fal.ai / TokenRouter / APIMart | text-to-image | `aspectRatio` (14), `imageSize` (512/1K/2K/4K) |
 | Grok Imagine | `grok-imagine` | xAI / fal.ai | text-to-image, image-ref-to-image | xAI Image 2.0: `aspectRatio` (14 incl. Auto), `resolution` (1K/2K), `quality` (Low/Medium); fal.ai keeps 9 legacy ratios |
-| Midjourney V8.2 | `midjourney-v8` | Legnext | text-to-image | `ar` (10), `resolution` (Standard/2K HD), `stylize` (0–1000), `chaos` (0–100), `style` (Default/Raw), `stop` (10–100), `weird` (0–3000) |
-| Midjourney niji 7 | `midjourney-niji-7` | Legnext | text-to-image | `ar` (7), `stylize` |
+| Midjourney | `midjourney` | Legnext / APIMart | text-to-image | `version`: `v8.2` or `niji-7`, plus `niji-8` on APIMart. Other controls depend on the selected version and provider. |
 | Luma Uni-1 | `luma-uni-1` | Luma | text-to-image, image-ref-to-image | `aspectRatio` (5) |
 | FLUX.2 Klein 9B | `flux-2-klein-9b` | BFL / Runpod / fal.ai | text-to-image, image-ref-to-image | `aspectRatio` (9), `targetLongEdge` (1K/2K/3K; Runpod/fal max 2K), provider denoise defaults |
+| Seedream 5.5 | `seedream-5.5` | BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
 | Seedream 5.0 Pro | `seedream-5.0-pro` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K), `optimizeMode` (Standard/Fast) |
 | Seedream 5.0 Flash | `seedream-5.0-flash` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K) |
 | Seedream 5.0 | `seedream-5.0` | Volcengine | text-to-image | `aspectRatio` (8), `resolution` (2K/3K) |
@@ -39,9 +39,13 @@ does not enable the model or change an existing APIMart selection; connect and
 select SVRouter explicitly in settings. The gateway submits asynchronous image
 tasks and returns public result URLs, which Bragi downloads without gateway auth.
 
-Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs; Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all of them. Both cap output at 2K; 1.5K costs the same as 1K upstream and renders better. Only Pro takes `optimizeMode: "fast"`, which trades a little quality for lower latency. Flash is already the low-latency model and has no `optimizeMode` param. Seedream images are saved as `.jpg`, because the upstream default is JPEG.
+Seedream 5.5 uses `dola-seedream-5-5-261028`. It returns one image from text and up to 10 ordered upstream images. Use PNG (the default) with `background: "transparent"`. UHD uses explicit dimensions up to 8,294,400 pixels, including 3840 × 2160 for 16:9.
 
-Midjourney keeps the stable Bragi model ID `midjourney-v8` while targeting V8.2 through Legnext. Standard output omits `--hd`; 2K HD appends it and is billed by Legnext at 1.5x the Standard rate. V8.2 rejects `--q` / `--quality`, so those controls are not exposed. Explicit Midjourney flags already written in the prompt take precedence over catalogue params.
+Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs. Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all Seedream models. Pro and Flash cap output at 2K and default to JPEG. Only Pro takes `optimizeMode: "fast"`.
+
+Choose a version next to **Midjourney** in the generator, or use `params.version` with MCP. On Legnext, V8.2 Standard omits `--hd`. V8.2 HD appends `--hd` and is billed by Legnext at 1.5x the Standard rate. Explicit prompt flags take precedence over catalog parameters on Legnext.
+
+On APIMart, V8.2 and niji 8 offer Standard or HD, Relax or Fast, and Default or Raw. Niji 7 also offers Turbo. To use ordered upstream images as style references, pass `reference_kind: "style"`. The default `"image"` treats them as image prompts. APIMart saves the returned candidates separately on the canvas.
 
 FLUX.2 Klein 9B supports text-to-image and single reference image generation through BFL, Runpod, or fal.ai. BFL accepts up to 3K long edge; Runpod and fal.ai are capped at 2K. Bragi applies the provider's denoise-oriented defaults and optional color matching when reference images are used.
 
@@ -159,6 +163,7 @@ Text model output is a text node. Bragi validates upstream media against a model
 | Model | `modelId` | Providers | Mode(s) | Key params |
 |-------|-----------|-----------|---------|-----------|
 | Breeze TTS 2 Multilingual | `breeze-tts-2-multilingual` | BreezeBlue | tts (Design only) | `preview_count` 1–3, default 1; upstream description + target script; separate reference-audio files |
+| Seed Audio 1.5 | `seed-audio-1.5` | BytePlus | `tts`, `video-dubbing`, `stem-separation` | `output_format` (wav/mp3), `sample_rate`, speech rate, loudness, pitch, target language |
 | ElevenLabs TTS v3 | `elevenlabs-tts-v3` | ElevenLabs / fal.ai / SVRouter | tts | 8 English voices, stability/similarity/style/speed; native ElevenLabs supports voice ref cloning |
 | MiniMax TTS | `minimax-tts` | MiniMax / fal.ai / SVRouter | tts | 12 ZH+EN voices, speed 0.5–2.0; native MiniMax supports voice ref cloning |
 | Grok TTS | `grok-tts` | xAI | tts | 5 voices, 9 language options |
@@ -203,7 +208,7 @@ The user has to configure at least one provider key and connect that provider to
 - Gemini key → Nano Banana Pro/2, Veo 3.1 (+Lite), Gemini 3.x text including Gemini 3.5 Flash
 - Anthropic key OR AWS Bedrock → Claude 4.x text
 - Volcengine (ARK) key → Seedream (5.0 Pro / Flash / 5.0 / Lite / 4.5) / Seedance 2.5 / 2.0 native. Each model must also be activated in the Ark console.
-- BytePlus key → Seedance 2.5 / 2.0 on the configurable international endpoint (+ explicit Asset group ID for face refs) and Seedream 5.0 Pro / Flash / Lite image generation
+- BytePlus Singapore ModelArk key → Seed Audio 1.5, Seedream 5.5 / 5.0 Pro / Flash / Lite and Seedance 2.5 / 2.0. Activate the respective models in ModelArk. The configurable Seedance endpoint and optional face-reference asset group apply to Seedance.
 - Token360 key → Seedance 2.0 / 2.0 Fast via `https://api.token360.ai/v1` (+ optional Asset group ID for RealFace / Virtual Portrait image refs)
 - Kling AK+SK → Kling 2.6 / 3.0 / 3.0 Omni native
 - Pika key → Kling 3.0 aggregated routes
