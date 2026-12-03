@@ -18,7 +18,7 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | Grok Imagine | `grok-imagine` | xAI / fal.ai | text-to-image, image-ref-to-image | xAI Image 2.0: `aspectRatio` (14 incl. Auto), `resolution` (1K/2K), `quality` (Low/Medium); fal.ai keeps 9 legacy ratios |
 | Midjourney | `midjourney` | Legnext / APIMart | text-to-image | `version`: `v8.2` or `niji-7`, plus `niji-8` on APIMart. Other controls depend on the selected version and provider. |
 | Luma Uni-1 | `luma-uni-1` | Luma | text-to-image, image-ref-to-image | `aspectRatio` (5) |
-| FLUX.2 Klein 9B | `flux-2-klein-9b` | BFL / Runpod / fal.ai | text-to-image, image-ref-to-image | `aspectRatio` (9), `targetLongEdge` (1K/2K/3K; Runpod/fal max 2K), provider denoise defaults |
+| FLUX.2 Klein 9B | `flux-2-klein-9b` | BFL / Runpod / fal.ai | text-to-image, image-ref-to-image | `aspectRatio` (9), `targetLongEdge` (1K/2K/3K; Runpod/fal max 2K) |
 | Seedream 5.5 | `seedream-5.5` | BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
 | Seedream 5.0 Pro | `seedream-5.0-pro` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K), `optimizeMode` (Standard/Fast) |
 | Seedream 5.0 Flash | `seedream-5.0-flash` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K) |
@@ -47,7 +47,7 @@ Choose a version next to **Midjourney** in the generator, or use `params.version
 
 On APIMart, V8.2 and niji 8 offer Standard or HD, Relax or Fast, and Default or Raw. Niji 7 also offers Turbo. To use ordered upstream images as style references, pass `reference_kind: "style"`. The default `"image"` treats them as image prompts. APIMart saves the returned candidates separately on the canvas.
 
-FLUX.2 Klein 9B supports text-to-image and single reference image generation through BFL, Runpod, or fal.ai. BFL accepts up to 3K long edge; Runpod and fal.ai are capped at 2K. Bragi applies the provider's denoise-oriented defaults and optional color matching when reference images are used.
+FLUX.2 Klein 9B supports text-to-image and single reference image generation through BFL, Runpod, or fal.ai. BFL accepts up to 3K long edge; Runpod and fal.ai are capped at 2K. Steps, guidance and safety settings use fixed provider defaults and are not exposed as parameters.
 
 GPT Image 2 accepts ordered upstream image nodes as references while keeping MCP mode `text-to-image`; do not pass `image-ref-to-image` for this model. Through MCP, connect each image node to the prompt node with `toEnd: "arrow"`, then call `generate` on the prompt node; Bragi waits for the newly imported edge state before reading the images. When GPT Image 2 uses TokenRouter, Bragi keeps those image refs inline and uploads them as multipart files to `/v1/images/edits`; TokenRouter ModelArk Asset IDs are only for Seedance refs.
 

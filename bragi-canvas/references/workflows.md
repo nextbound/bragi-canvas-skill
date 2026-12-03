@@ -255,17 +255,7 @@ For **Voice Changer**, configure ElevenLabs, select the audio whose content, tim
 
 ---
 
-## 12. Denoise image nodes
-
-Denoise exists as an Obsidian UI image-node action, not an MCP `generate` model. Do not call `generate` with NLM 35, denoise, or FLUX utility IDs.
-
-The default denoise method is **NLM 35 - local CPU**. It calls a local service URL from settings (default `http://127.0.0.1:17776`) at `/v1/denoise` with strength `0.35`, then replaces the normal placeholder with the returned image. The separate local service must already be running.
-
-The **FLUX.2 Klein 9B** choice remains available in the modal when a configured provider supports it. If FLUX is unavailable, the UI disables that choice instead of hiding the whole action.
-
----
-
-## 13. PDF summary with Claude or GPT
+## 12. PDF summary with Claude or GPT
 
 Connect a PDF file node upstream of a text prompt node, then generate with a text model whose active provider supports PDF (`list_models({ type: "text" })` → check `supportedInputs` includes `"pdf"`).
 
@@ -280,7 +270,7 @@ For Qwen on DashScope with video refs, use `modelId: "qwen-3-6-plus"` and ensure
 
 ---
 
-## 14. Inspecting before generating (dry run)
+## 13. Inspecting before generating (dry run)
 
 Before spending on a model call, confirm the upstream graph:
 
@@ -300,7 +290,7 @@ Use this to verify:
 
 ---
 
-## 15. Fast storyboard creation (batch tools)
+## 14. Fast storyboard creation (batch tools)
 
 When creating 5+ shots, use the batch tools — one round-trip instead of N.
 
@@ -321,7 +311,7 @@ When creating 5+ shots, use the batch tools — one round-trip instead of N.
 
 ---
 
-## 14. Inject an external image as a reference
+## 15. Inject an external image as a reference
 
 Agent has a PNG in hand (maybe from a web fetch) and wants to use it as style reference:
 
@@ -342,7 +332,7 @@ For an image already in the vault, skip step 1 and use `create_file_node({ fileP
 
 ---
 
-## 15. Face-consistent Seedance videos
+## 16. Face-consistent Seedance videos
 
 ```
 1. Bind each face image:
@@ -357,7 +347,7 @@ Use `provider: "byteplus"` or `provider: "bytedance"` for those native Seedance 
 
 ---
 
-## 16. Clean up a cluttered canvas
+## 17. Clean up a cluttered canvas
 
 When a canvas has grown to 50+ nodes with overlapping / scattered layout:
 
@@ -378,7 +368,7 @@ For a pure "re-grid everything" pass, prefer `update_nodes_batch` over N `arrang
 
 ---
 
-## 17. Bulk move / re-color (no RPC storm)
+## 18. Bulk move / re-color (no RPC storm)
 
 Moving 30 nodes 500px to the right:
 
