@@ -158,7 +158,7 @@ APIMart structured fields take precedence over matching prompt flags. Use the Br
 
 ## BytePlus Seedream 5.5 and Seed Audio 1.5
 
-Enable each model explicitly in Bragi and activate it in the Singapore ModelArk account. `InvalidEndpointOrModel.NotFound` can mean the model is unavailable to the current account. Check model access before resubmitting. Seed Audio 1.5 is synchronous, so it does not appear in `list_pending_tasks`. A failed download can leave some tracks saved. Inspect outgoing file nodes before submitting another billable request. Seedream 5.5 requires PNG for a transparent background.
+Enable each model explicitly in Bragi and activate it in the Singapore ModelArk account. `InvalidEndpointOrModel.NotFound` can mean the model is unavailable to the current account. Check model access before resubmitting. Seed Audio 1.5 is synchronous, so it does not appear in `list_pending_tasks`. A failed download can leave some tracks saved. Inspect outgoing file nodes before submitting another billable request. From plugin 1.50.0, the toolbar shortcut requests three stem categories. Check the files and any partial-result notice, since a category can be missing. Seedream 5.5 requires PNG for a transparent background.
 
 ## 9g. Seedream 5.0 Pro / Flash limits
 

@@ -7,7 +7,7 @@ description: Drive an Obsidian Canvas as a node-based AI generation pipeline via
 
 Bragi Canvas turns an Obsidian `.canvas` file into a node-based AI generation pipeline: text nodes become prompts, arrows become data flow, and calling `generate` grows a new image / video / text / audio node next to the source. This skill is how an AI agent drives that pipeline through the plugin's MCP server.
 
-Current skill target: Bragi Canvas plugin **1.49.0**.
+Current skill target: Bragi Canvas plugin **1.50.0**.
 
 Use MAGI-2 when `list_models` includes `magi-2` with Higgsfield as its active provider. Plugin 1.48.0 adds frame and multimodal reference generation. Check the advertised modes before generating.
 
@@ -152,7 +152,7 @@ Full parameter schemas, return shapes, and examples live in `references/tools.md
 **`generate` returns immediately with placeholder IDs.** The call returns `{ status: "generation_started", placeholderIds: [...], expectedOutputType }` before the real work starts. A shimmering placeholder node is created synchronously at each ID; the provider call continues in the background. To track progress:
 - For **video and async audio such as Mureka or Sonilo Music**: use `list_pending_tasks` / `get_task_status` — they surface the persistent TaskQueue. Inspect `state`: retrying or paused tasks remain in the queue. Five failed automatic retries or a 15-minute checking window pauses checks and stops the animation; **Resume checking** retains the accepted task ID. When a task disappears, inspect the placeholder node: it's either been replaced by a real file node (success) or coloured red with an error message (failure).
 - For **image / text / synchronous audio**: no task appears in the queue. Re-read the placeholder node with `get_node(placeholderId)` after a short wait — a file/text node means success, a red node means failure. Most finish in seconds, but SV NewAPI image routes can poll internally for several minutes (up to 10 minutes), so check the placeholder at measured intervals.
-- For **Seed Audio 1.5**, follow the prompt node's outgoing edges when the synchronous placeholder clears. One request can create several audio file nodes with new IDs.
+- For **Seed Audio 1.5**, follow the prompt node's outgoing edges when the synchronous placeholder clears. One request can create several audio file nodes with new IDs. Plugin 1.50.0 and later also save a finished video for prompted video voice-over and translated dubbing.
 - For **Midjourney on APIMart**, follow the prompt node's outgoing edges when the image placeholder clears. Each image candidate is a separate file node.
 
 **Models are not free text.** Always call `list_models` first to discover which models are actually connected in settings (it filters by available API keys and explicit provider-model connections), and what **modes and params the active provider accepts** — the entry is provider-scoped, so a model's modes/params there can be a subset of the catalogue (e.g. MuleRouter `wan-2.7` is `first-frame` only, with no `ratio`). For `type: "text"`, also read which upstream media kinds the active provider supports via `supportedInputs` / `unsupportedInputs`. Never guess a `modelId`, mode, or param.
