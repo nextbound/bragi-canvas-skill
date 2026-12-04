@@ -20,7 +20,7 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | Midjourney | `midjourney` | Legnext / APIMart | text-to-image | `version`: `v8.2` or `niji-7`, plus `niji-8` on APIMart. Other controls depend on the selected version and provider. |
 | Luma Uni-1 | `luma-uni-1` | Luma | text-to-image, image-ref-to-image | `aspectRatio` (5) |
 | FLUX.2 Klein 9B | `flux-2-klein-9b` | BFL / Runpod / fal.ai | text-to-image, image-ref-to-image | `aspectRatio` (9), `targetLongEdge` (1K/2K/3K; Runpod/fal max 2K) |
-| Seedream 5.5 | `seedream-5.5` | BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
+| Seedream 5.5 | `seedream-5.5` | BytePlus / SVRouter | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
 | Seedream 5.0 Pro | `seedream-5.0-pro` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K), `optimizeMode` (Standard/Fast) |
 | Seedream 5.0 Flash | `seedream-5.0-flash` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K) |
 | Seedream 5.0 | `seedream-5.0` | Volcengine | text-to-image | `aspectRatio` (8), `resolution` (2K/3K) |
@@ -42,7 +42,7 @@ does not enable the model or change an existing APIMart selection; connect and
 select SVRouter explicitly in settings. The gateway submits asynchronous image
 tasks and returns public result URLs, which Bragi downloads without gateway auth.
 
-Seedream 5.5 uses `dola-seedream-5-5-261028`. It returns one image from text and up to 10 ordered upstream images. Use PNG (the default) with `background: "transparent"`. UHD uses explicit dimensions up to 8,294,400 pixels, including 3840 × 2160 for 16:9.
+Seedream 5.5 uses `dola-seedream-5-5-261028`. It returns one image from text and up to 10 ordered upstream images. Use PNG (the default) with `background: "transparent"`. UHD uses explicit dimensions up to 8,294,400 pixels, including 3840 × 2160 for 16:9. Through SVRouter (`sv-seedream-5.5`, plugin after 1.50.1) the same sizes, `background`, and `output_format` apply; select SVRouter explicitly in settings.
 
 Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs. Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all Seedream models. Pro and Flash cap output at 2K and default to JPEG. Only Pro takes `optimizeMode: "fast"`.
 
@@ -166,7 +166,7 @@ Text model output is a text node. Bragi validates upstream media against a model
 | Model | `modelId` | Providers | Mode(s) | Key params |
 |-------|-----------|-----------|---------|-----------|
 | Breeze TTS 2 Multilingual | `breeze-tts-2-multilingual` | BreezeBlue | tts (Design only) | `preview_count` 1–3, default 1; upstream description + target script; separate reference-audio files |
-| Seed Audio 1.5 | `seed-audio-1.5` | BytePlus | `tts`, `video-dubbing`, `stem-separation` | `output_format` (wav/mp3), `sample_rate`, speech rate (audio output only), loudness, pitch, target language. Plugin 1.50.0 and later also return finished videos and labeled stems |
+| Seed Audio 1.5 | `seed-audio-1.5` | BytePlus / SVRouter | `tts`, `video-dubbing`, `stem-separation` | `output_format` (wav/mp3), `sample_rate`, speech rate (audio output only), loudness, pitch, target language. Plugin 1.50.0 and later also return finished videos and labeled stems |
 | ElevenLabs TTS v3 | `elevenlabs-tts-v3` | ElevenLabs / fal.ai / SVRouter | tts | 8 English voices, stability/similarity/style/speed; native ElevenLabs supports voice ref cloning |
 | MiniMax TTS | `minimax-tts` | MiniMax / fal.ai / SVRouter | tts | 12 ZH+EN voices, speed 0.5–2.0; native MiniMax supports voice ref cloning |
 | Grok TTS | `grok-tts` | xAI | tts | 5 voices, 9 language options |
