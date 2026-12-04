@@ -268,6 +268,12 @@ No params. Returns all retained async audio and video tasks, including closed ca
 
 Plugin 1.45.0 accepts an empty target prompt for Kling 4.0 `first-frame` and `first-last-frame`; connect the required image count. Connected text/Markdown prompts are merged before generation, so a separate text node can carry a `[Keyframes]` block while the target stays empty. Use `mode: "keyframes"` explicitly and follow the notation in [workflows](workflows.md#kling-40-ordered-keyframes-plugin-1450). `get_upstream.images` supplies image numbering; block line order supplies temporal order. The `generate` result and existing task-tracking tools are unchanged. Invalid keyframes or changed saved image bindings are rejected before generation starts.
 
+### APIMart Muse Image (unreleased)
+
+When `list_models` advertises `muse-image-ext`, use `generate` with `text-to-image` or omit mode. Put a nonempty prompt on the source or in connected text or Markdown nodes. Connect zero to nine image nodes with a combined original size of at most 11 MiB. Use `get_upstream.images` to check the order and pass only the advertised `aspectRatio` parameter if needed.
+
+Bragi polls the APIMart task in the background. Check the canvas for the connected WebP file node after the placeholder is replaced, or inspect the placeholder if it reports an error. If the error includes an APIMart task ID, retain it for troubleshooting and avoid starting a duplicate generation.
+
 ### APIMart Muse Video and Kling 4.0 long image
 
 Use `muse-video-ext` only when advertised. Omitting mode infers `text-to-video` without media or `image-ref` for any connected reference images. Supply a prompt in either case.

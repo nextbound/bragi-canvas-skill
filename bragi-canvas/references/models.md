@@ -14,6 +14,7 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | GPT Image 2 (Official) | `gpt-image-2-official` | APIMart / SVRouter | text-to-image | same controls as GPT Image 2; the official channel honors `quality` |
 | GPT Image 2.6 (plugin 1.51.0+) | `gpt-image-2.6` | APIMart | text-to-image (up to 16 image refs) | `variant` (flare/sunburst), `aspectRatio` (15 + Auto), `imageSize` (1K/2K/4K), `quality` (Auto/Low/Medium/High/Extra high/Max) |
 | GPT Image 2.5 | `gpt-image-2.5` | APIMart / SVRouter | text-to-image (accepts up to 16 image refs) | `variant` (flare/sunburst), `aspectRatio` (15 + Auto), `imageSize` (1K/2K/4K), `quality` (Auto/Low/Medium/High/Extra high/Max) |
+| Muse Image (unreleased) | `muse-image-ext` | APIMart | text-to-image (0–9 ordered image refs) | `aspectRatio` (Auto + 7 ratios) |
 | Kling 4.0 long image (1.53.0+) | `kling-v4-long-image` | APIMart | image-ref-to-image (1–3 product images) | `length` (short/medium/long), `resolution` (1K/2K) |
 | Nano Banana Pro | `nano-banana-pro` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image | `aspectRatio` (10), `imageSize` (1K/2K/4K) |
 | Nano Banana 2 | `nano-banana-2` | Gemini / fal.ai / TokenRouter / APIMart | text-to-image | `aspectRatio` (14), `imageSize` (512/1K/2K/4K) |
@@ -244,6 +245,12 @@ Plugin 1.45.0 adds `kling-4.0` through APIMart (`kling-v4`). Enable the model an
 First-frame and first-last-frame use exactly one or two images and allow an empty prompt. Keyframes uses a `[Keyframes]` block with one first frame, up to eight intermediate frames and an optional last frame (ten frame entries total). Frame modes reject video/audio references. Reference generation permits ten images, five videos totaling at most 30 seconds, and three audio clips of 5–30 seconds each, with fifteen references total. Use `image-ref` for images with optional audio; use `video-ref` for videos with optional images/audio or for audio-only generation. A single reference image is sent explicitly as a reference, never as a first frame.
 
 Editing requires one source video of at least three seconds, may add ten reference images, and defaults to the source duration and ratio with original audio. Set `edit_duration` to a whole number from 3 through 30 to override source length. Source videos longer than 30 seconds are trimmed upstream. Extension requires one source video and permits one target ending image; its `duration` is the added segment and the result includes the original clip. Extension inherits framing and audio handling. `audio_setting` applies to editing and video references: `default`, `origin`, or `auto`. All outputs include stereo audio; muting generation is unsupported.
+
+## APIMart Muse Image (unreleased)
+
+Use `muse-image-ext` when `list_models` advertises it. A nonempty prompt is required. Connect up to nine image nodes in canvas order with at most 11 MiB of original image data combined. Video, audio, PDF, and other file references are rejected.
+
+The only generation parameter is `aspectRatio`. Its values are `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, and `2:3`. APIMart chooses the pixel dimensions and delivers one WebP per request.
 
 ## APIMart additions for Muse Video and Kling 4.0 long image
 
