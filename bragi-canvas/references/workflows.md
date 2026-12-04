@@ -230,7 +230,7 @@ For voice reference cloning in the Obsidian UI, connect an upstream audio file t
 
 ## Seed Audio 1.5 on BytePlus or SVRouter
 
-1. Enable `seed-audio-1.5` with a Singapore ModelArk key, or with SVRouter (plugin after 1.50.1), and confirm its modes using `list_models`.
+1. Enable `seed-audio-1.5` with a Singapore ModelArk key, or with SVRouter (plugin 1.52.0+), and confirm its modes using `list_models`.
 2. For `tts`, describe the speech and any accompanying sounds. Connect one character image, up to six voice references, or one video with optional voice references. Refer to ordered voice samples as `@audio1` through `@audio6`.
 3. For `video-dubbing`, connect one video to an empty text node and choose `target_language`. For `stem-separation`, connect one WAV or MP3 and name the tracks in the prompt.
 4. Follow the source node's outgoing edges after the placeholder clears. Bragi saves each returned audio track as its own file node. From plugin 1.50.0, video voice-over and dubbing also return the finished video. For custom separation you can connect a video directly. Its soundtrack is extracted locally. The video toolbar offers one-click voice/music/effects separation and a dubbing dialog with an optional translated SRT.

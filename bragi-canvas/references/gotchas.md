@@ -160,7 +160,7 @@ APIMart structured fields take precedence over matching prompt flags. Use the Br
 
 Enable each model explicitly in Bragi and activate it in the Singapore ModelArk account. `InvalidEndpointOrModel.NotFound` can mean the model is unavailable to the current account. Check model access before resubmitting. Seed Audio 1.5 is synchronous, so it does not appear in `list_pending_tasks`. A failed download can leave some tracks saved. Inspect outgoing file nodes before submitting another billable request. From plugin 1.50.0, the toolbar shortcut requests three stem categories. Check the files and any partial-result notice, since a category can be missing. Seedream 5.5 requires PNG for a transparent background.
 
-Through SVRouter (plugin after 1.50.1), Seed Audio 1.5 runs as a gateway task that the plugin polls inside the generation, so it still clears its placeholder instead of appearing in `list_pending_tasks`. Dubbing can take several minutes. A failure reads `Seed Audio 1.5: code — message`. `gateway_restarted` means a gateway deploy interrupted the job and the gateway refunded it, so submit it again.
+Through SVRouter (plugin 1.52.0+), Seed Audio 1.5 runs as a gateway task that the plugin polls inside the generation, so it still clears its placeholder instead of appearing in `list_pending_tasks`. Dubbing can take several minutes. A failure reads `Seed Audio 1.5: code — message`. `gateway_restarted` means a gateway deploy interrupted the job and the gateway refunded it, so you can submit it again. Closing Obsidian instead only stops local polling. The gateway can still complete and charge for that task, so do not treat closing the app as a cancellation or automatically submit a duplicate.
 
 ## 9g. Seedream 5.0 Pro / Flash limits
 
