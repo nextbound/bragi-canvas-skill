@@ -160,6 +160,8 @@ APIMart structured fields take precedence over matching prompt flags. Use the Br
 
 Enable each model explicitly in Bragi and activate it in the Singapore ModelArk account. `InvalidEndpointOrModel.NotFound` can mean the model is unavailable to the current account. Check model access before resubmitting. Seed Audio 1.5 is synchronous, so it does not appear in `list_pending_tasks`. A failed download can leave some tracks saved. Inspect outgoing file nodes before submitting another billable request. From plugin 1.50.0, the toolbar shortcut requests three stem categories. Check the files and any partial-result notice, since a category can be missing. Seedream 5.5 requires PNG for a transparent background.
 
+Through SVRouter (plugin after 1.50.1), Seed Audio 1.5 runs as a gateway task that the plugin polls inside the generation, so it still clears its placeholder instead of appearing in `list_pending_tasks`. Dubbing can take several minutes. A failure reads `Seed Audio 1.5: code — message`. `gateway_restarted` means a gateway deploy interrupted the job and the gateway refunded it, so submit it again.
+
 ## 9g. Seedream 5.0 Pro / Flash limits
 
 `seedream-5.0-pro` and `seedream-5.0-flash` accept at most 10 upstream image refs. An 11th ref fails with `Seedream: InvalidParameter — ... number of reference images cannot exceed 10`. They output one image per run at 1K / 1.5K / 2K, and there is no sequential image set. Only Pro accepts `optimizeMode: "fast"`. A placeholder that fails with `Seedream: ModelNotOpen — Your account ... has not activated the model ...` has a valid key, but the model is not activated for that account in the Volcengine or BytePlus Ark console. Ask the user to activate it there, or switch the model's provider in settings.
