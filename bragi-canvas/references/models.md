@@ -42,7 +42,7 @@ does not enable the model or change an existing APIMart selection; connect and
 select SVRouter explicitly in settings. The gateway submits asynchronous image
 tasks and returns public result URLs, which Bragi downloads without gateway auth.
 
-Seedream 5.5 uses `dola-seedream-5-5-261028`. It returns one image from text and up to 10 ordered upstream images. Use PNG (the default) with `background: "transparent"`. UHD uses explicit dimensions up to 8,294,400 pixels, including 3840 × 2160 for 16:9. Through SVRouter (`sv-seedream-5.5`, plugin after 1.50.1) the same sizes, `background`, and `output_format` apply; select SVRouter explicitly in settings.
+Seedream 5.5 uses `dola-seedream-5-5-261028`. It returns one image from text and up to 10 ordered upstream images. Use PNG (the default) with `background: "transparent"`. UHD uses explicit dimensions up to 8,294,400 pixels, including 3840 × 2160 for 16:9. Through SVRouter (`sv-seedream-5.5`, plugin 1.52.0+) the same sizes, `background`, and `output_format` apply; select SVRouter explicitly in settings.
 
 Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs. Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all Seedream models. Pro and Flash cap output at 2K and default to JPEG. Only Pro takes `optimizeMode: "fast"`.
 
