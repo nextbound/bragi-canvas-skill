@@ -14,7 +14,7 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | GPT Image 2 (Official) | `gpt-image-2-official` | APIMart / SVRouter | text-to-image | same controls as GPT Image 2; the official channel honors `quality` |
 | GPT Image 2.6 (plugin 1.51.0+) | `gpt-image-2.6` | APIMart | text-to-image (up to 16 image refs) | `variant` (flare/sunburst), `aspectRatio` (15 + Auto), `imageSize` (1K/2K/4K), `quality` (Auto/Low/Medium/High/Extra high/Max) |
 | GPT Image 2.5 | `gpt-image-2.5` | APIMart / SVRouter | text-to-image (accepts up to 16 image refs) | `variant` (flare/sunburst), `aspectRatio` (15 + Auto), `imageSize` (1K/2K/4K), `quality` (Auto/Low/Medium/High/Extra high/Max) |
-| Muse Image (unreleased) | `muse-image-ext` | APIMart | text-to-image (0–9 ordered image refs) | `aspectRatio` (Auto + 7 ratios) |
+| Muse Image (1.54.0+) | `muse-image-ext` | APIMart | text-to-image (0–9 ordered image refs) | `aspectRatio` (Auto + 7 ratios) |
 | Kling 4.0 long image (1.53.0+) | `kling-v4-long-image` | APIMart | image-ref-to-image (1–3 product images) | `length` (short/medium/long), `resolution` (1K/2K) |
 | Nano Banana Pro | `nano-banana-pro` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image | `aspectRatio` (10), `imageSize` (1K/2K/4K) |
 | Nano Banana 2 | `nano-banana-2` | Gemini / fal.ai / TokenRouter / APIMart | text-to-image | `aspectRatio` (14), `imageSize` (512/1K/2K/4K) |
@@ -246,7 +246,7 @@ First-frame and first-last-frame use exactly one or two images and allow an empt
 
 Editing requires one source video of at least three seconds, may add ten reference images, and defaults to the source duration and ratio with original audio. Set `edit_duration` to a whole number from 3 through 30 to override source length. Source videos longer than 30 seconds are trimmed upstream. Extension requires one source video and permits one target ending image; its `duration` is the added segment and the result includes the original clip. Extension inherits framing and audio handling. `audio_setting` applies to editing and video references: `default`, `origin`, or `auto`. All outputs include stereo audio; muting generation is unsupported.
 
-## APIMart Muse Image (unreleased)
+## APIMart Muse Image (1.54.0+)
 
 Use `muse-image-ext` when `list_models` advertises it. A nonempty prompt is required. Connect up to nine image nodes in canvas order with at most 11 MiB of original image data combined. Video, audio, PDF, and other file references are rejected.
 
