@@ -12,6 +12,7 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 |-------|-----------|-----------|-------|-----------|
 | GPT Image 2 | `gpt-image-2` | OpenAI / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image (accepts upstream image refs) | `aspectRatio` (15 + Auto), `imageSize` (Auto/1K/2K/4K), `quality` (Auto/Low/Medium/High) |
 | GPT Image 2 (Official) | `gpt-image-2-official` | APIMart / SVRouter | text-to-image | same controls as GPT Image 2; the official channel honors `quality` |
+| GPT Image 2.6 (unreleased) | `gpt-image-2.6` | APIMart | text-to-image (up to 16 image refs) | `variant` (flare/sunburst), `aspectRatio` (15 + Auto), `imageSize` (1K/2K/4K), `quality` (Auto/Low/Medium/High/Extra high/Max) |
 | GPT Image 2.5 | `gpt-image-2.5` | APIMart / SVRouter | text-to-image (accepts up to 16 image refs) | `variant` (flare/sunburst), `aspectRatio` (15 + Auto), `imageSize` (1K/2K/4K), `quality` (Auto/Low/Medium/High/Extra high/Max) |
 | Nano Banana Pro | `nano-banana-pro` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image | `aspectRatio` (10), `imageSize` (1K/2K/4K) |
 | Nano Banana 2 | `nano-banana-2` | Gemini / fal.ai / TokenRouter / APIMart | text-to-image | `aspectRatio` (14), `imageSize` (512/1K/2K/4K) |
@@ -29,6 +30,8 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | Qwen Image Edit Spicy | `qwen-image-edit-spicy` | MuleRouter | image-ref-to-image | requires one upstream image |
 
 GPT Image 2's OpenAI and OpenAI-compatible image routes convert `imageSize` + `aspectRatio` into a concrete pixel `size`; APIMart and SVRouter's GPT Image 2 family send the selected aspect ratio as `size` and the same tier as `resolution`. APIMart's stable `gpt-image-2` Bragi model ID routes to the official upstream model ID so `quality` is honored. `gpt-image-2-official` remains a separate Bragi model for explicitly selecting the APIMart/SVRouter official channel; the non-official SV gateway route deliberately does not forward the OpenAI `quality` enum. SVRouter Nano Banana Pro also uses the APIMart-style `size` + `resolution` payload shape.
+
+The unreleased GPT Image 2.6 integration uses the same still-image interaction on APIMart only. Its `variant` picks `gpt-image-2.6-flare` (default) or `gpt-image-2.6-sunburst`. Use it only when the installed plugin reports `gpt-image-2.6` in `list_models` after explicit enablement. GIF, SVG, masks, markup, and complexity controls are not supported in Bragi.
 
 GPT Image 2.5 is one Bragi model with two upstream builds behind the `variant` param: `flare` (faster, the default) and `sunburst` (editing precision). It reuses the APIMart `size` + `resolution` payload shape but has no Auto size tier and adds two quality tiers (`xhigh`, `max`); both builds honor `quality` and accept up to 16 reference images via `image_urls`. Pass `variant` in `params` — the bare `gpt-image-2.5` id is not callable upstream, so Bragi appends the selected build for you. Like GPT Image 2, it takes ordered upstream image nodes while keeping MCP mode `text-to-image`.
 
