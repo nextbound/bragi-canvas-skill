@@ -178,17 +178,17 @@ No params. Currently selected nodes.
 ## Generation
 
 ### `list_models`
-**Params** `{ type?: "image" | "video" | "text" | "audio" }`
-Returns only models with at least one connected provider-model pair and a configured provider key:
+**Params** `{ type?: "image" | "video" | "text" | "audio", provider?: string }`
+Returns enabled models with a connected and configured default provider. Each entry also lists the IDs of its other connected and configured providers:
 ```
-[{ id, name, type, provider, modes,
+[{ id, name, type, provider, providers, modes,
    supportedInputs?, unsupportedInputs?,
    params: [{ id, label, type, default,
               options?, min?, max?, step?, unit? }, ...] }, ...]
 ```
 For `type: "text"`, `supportedInputs` / `unsupportedInputs` describe which upstream media kinds the active provider accepts (for example `["text","image","pdf"]`). Always call this first — the set depends on which provider keys the user has configured and which model/provider connections are enabled in settings.
 
-Each entry is scoped to the model's **active provider**: `modes` is that provider's effective modes (a provider may expose a subset of the catalogue's modes), and `params` is the provider-effective schema — params hidden for the provider are omitted, and a param's `options` / `default` / `min` / `max` may be narrower than another provider's. Param objects may also include `modes` (param applies only in those modes) and `optionsByMode`. Treat this entry as the only source of truth for the modes and params to send to that model+provider; do not assume catalogue-wide values from `references/models.md`.
+Each entry is scoped to its returned `provider`, which is the model's default unless you pass a provider ID from `providers` to `list_models`: `modes` is that provider's effective modes (a provider may expose a subset of the catalogue's modes), and `params` is the provider-effective schema — params hidden for the provider are omitted, and a param's `options` / `default` / `min` / `max` may be narrower than another provider's. Param objects may also include `modes` (param applies only in those modes) and `optionsByMode`. Treat this entry as the only source of truth for the modes and params to send to that model+provider; do not assume catalogue-wide values from `references/models.md`.
 
 ### `get_upstream`
 **Params** `{ id }`
@@ -227,6 +227,7 @@ MAGI-2 uses `modelId: "magi-2"` for all its modes. Plugin 1.47.0 supports `text-
 **Params**
 - `nodeId` — target text or Markdown prompt node. Vidu Q4 Preview first-frame mode permits empty text with exactly one upstream image and no other media. Kling 4.0 first-frame and first-last-frame and MAGI-2 media modes also permit empty text. Other generation requires prompt text on the target or a connected text/Markdown node.
 - `modelId` — from `list_models`
+- `provider?` — a connected, configured provider ID from `list_models.providers`. Omit to use the model’s default in Settings. A supplied provider applies to this call only. Use `list_models({ provider })` to read its capabilities. Bragi surfaces failures from the selected provider and requires a new call to use another.
 - `mode?` — must be one of the modes in the selected model's `list_models` entry (the active provider's modes). MCP validates it and rejects unsupported modes with `Mode "…" is not supported by …`. Common video modes include `"text-to-video" | "first-frame" | "first-last-frame" | "keyframes" | "image-ref" | "video-ref" | "video-extend"`, audio modes include `"tts" | "music" | "video-to-music" | "sound-effect"`. Defaults to the first mode in that `list_models` entry (the active provider's first mode), not necessarily the catalogue default. Vidu Q4 Preview infers first-frame for one image, or image-ref for multiple images or image plus audio. MAGI-2 infers text-to-video without media, first-frame with one image, first-last-frame with two images, or reference-to-video with more images or any video or audio. Explicit mode always takes precedence.
 - `params?` — model-specific; pass only params present in the model's `list_models` entry for that provider (params hidden for the provider are ignored)
 - Voice-source controls may additionally use `voiceMode: "builtin" | "reference" | "design"` and zero-based `voiceDesignTextIndex` / `voiceRefAudioIndex` where supported. `list_models` reports `voiceSources` and, for Design, `voiceDesignOutput` (`"voice-id"` or `"audio-previews"`).

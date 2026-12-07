@@ -157,6 +157,8 @@ Full parameter schemas, return shapes, and examples live in `references/tools.md
 
 **Models are not free text.** Always call `list_models` first to discover which models are actually connected in settings (it filters by available API keys and explicit provider-model connections), and what **modes and params the active provider accepts** — the entry is provider-scoped, so a model's modes/params there can be a subset of the catalogue (e.g. MuleRouter `wan-2.7` is `first-frame` only, with no `ratio`). For `type: "text"`, also read which upstream media kinds the active provider supports via `supportedInputs` / `unsupportedInputs`. Never guess a `modelId`, mode, or param.
 
+Generation uses the default listed in `provider`. If the user asks for an alternate in `providers`, call `list_models({ provider: "<provider id>" })` to inspect its capabilities and pass that same ID to `generate`. The override applies to this request only.
+
 ## Quickstart: generate an image from a prompt
 
 ```
