@@ -64,9 +64,11 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 
 | Model | `modelId` | Providers | Modes | Key params |
 |-------|-----------|-----------|-------|-----------|
-| Seedance 2.5 | `seedance-2.5` | Volcengine / BytePlus / SVRouter | text-to-video, first-frame, first-last-frame, image-ref, video-ref, video-extend, video-edit | `duration` (Auto/4–30s), `ratio` (Adaptive + 6 fixed ratios where allowed), `resolution` (480p/720p/1080p), `generate_audio`, `output_format` (MP4/MOV) |
-| Seedance 2.0 | `seedance-2.0` | Volcengine / BytePlus / fal.ai / TokenRouter / Token360 / SVRouter | text-to-video, first-frame, image-ref, video-ref | `duration` (Auto/4–15s), `ratio` (5), `resolution` (480p/720p/1080p/4k), `generate_audio` |
-| Seedance 2.0 Fast | `seedance-2.0-fast` | Volcengine / BytePlus / TokenRouter / Token360 | same as above | `duration`, `ratio` (3), `resolution` (480p/720p), `generate_audio` |
+| Seedance 2.5 | `seedance-2.5` | Volcengine / BytePlus / SVRouter / APIMart (since 1.57.0) | text-to-video, first-frame, first-last-frame, image-ref, video-ref; edit and extend through Volcengine, BytePlus, or SVRouter | `duration`, `ratio`, `resolution`, `generate_audio`; `output_format` through Volcengine, BytePlus, or SVRouter |
+| Seedance 2.5 Flash (since 1.57.0) | `seedance-2.5-flash` | APIMart | text-to-video, first-frame, first-last-frame, image-ref, video-ref | `duration` (4–30s), `ratio`, `resolution` (480p/720p), `generate_audio` |
+| Seedance 2.0 | `seedance-2.0` | Volcengine / BytePlus / fal.ai / TokenRouter / Token360 / SVRouter / APIMart (since 1.57.0) | text-to-video, first-frame, image-ref, video-ref; first-last-frame through APIMart | `duration` (4–15s or Auto through existing providers), `ratio`, `resolution` (480p/720p/1080p/4k), `generate_audio` |
+| Seedance 2.0 Fast | `seedance-2.0-fast` | Volcengine / BytePlus / TokenRouter / Token360 / APIMart (since 1.57.0) | text-to-video, first-frame, image-ref, video-ref; first-last-frame through APIMart | `duration` (4–15s or Auto through existing providers), `ratio`, `resolution` (480p/720p), `generate_audio` |
+| Seedance 2.0 Mini (since 1.57.0) | `seedance-2.0-mini` | APIMart | text-to-video, first-frame, first-last-frame, image-ref, video-ref | `duration` (4–15s), `ratio`, `resolution` (480p/720p), `generate_audio` |
 | Kling 4.0 | `kling-4.0` | APIMart | text-to-video, first-frame, first-last-frame, keyframes, image-ref, video-ref, video-edit, video-extend | `duration` (3–30s), `resolution` (720p/1080p), `aspect_ratio`, `edit_duration` (source/3–30s), `audio_setting`; always stereo audio |
 | Kling 3.0 | `kling-3.0` | Kling / Pika / APIMart / fal.ai / TokenRouter / SVRouter | provider-dependent | `duration` (5/10s), `aspect_ratio`; Pika hides the quality selector; APIMart is Motion Control only |
 | Kling 3.0 Omni | `kling-3.0-omni` | Kling / APIMart | text-to-video, first-frame, first-last-frame, image-ref, video-ref, video-edit | `duration` (3–15s), `aspect_ratio`, `mode` (std/pro/4k), `multi_shot` (default true), mode-specific audio control |
@@ -113,7 +115,23 @@ BytePlus Seedance defaults to `https://ark.ap-southeast.bytepluses.com/api/v3/co
 
 Every Volcengine and BytePlus model (Seedance and Seedream) lets the user replace the API model ID in settings, for example with a custom `ep-...` inference endpoint. A custom API model ID identifies where to send a request; it does not change the selected catalog model's capabilities. Continue using the catalog `modelId` returned by `list_models` in MCP `generate`. Bragi resolves the configured API ID internally and keeps Seedance 2.0, 2.0 Fast, and 2.5 rules tied to the selected model. Providers that route by mode, including DashScope Wan, retain their own upstream routing.
 
-Seedance 2.5 determines reference-to-video, editing, and extension subtasks partly from prompt intent. For `video-edit`, explicitly use editing language such as “add”, “remove”, “replace”, or “change”. For `video-extend`, explicitly say “extend”, “continue”, or “continue the story”. This avoids the provider classifying the queued task differently and returning an asynchronous `InvalidParameter.TaskTypeConstraint` failure.
+Through Volcengine, BytePlus, and SVRouter, Seedance 2.5 determines reference-to-video, editing, and extension subtasks partly from prompt intent. For `video-edit`, explicitly use editing language such as “add”, “remove”, “replace”, or “change”. For `video-extend`, explicitly say “extend”, “continue”, or “continue the story”. This avoids the provider classifying the queued task differently and returning an asynchronous `InvalidParameter.TaskTypeConstraint` failure.
+
+### Seedance on APIMart (since 1.57.0)
+
+Enable the model and connect it to APIMart explicitly. Mini and Flash each have their own catalog ID. In MCP use `seedance-2.5-flash` for Flash, whose APIMart API ID is `seedance-2-5-flash`. The other four API IDs match their Bragi IDs.
+
+All five modes require a prompt. `first-frame` takes one upstream image and `first-last-frame` takes exactly two in the saved image order. Frame modes reject separate video and audio refs. Use `image-ref` for images with optional audio, or `video-ref` for video with optional images and audio. Seedance 2.5 and 2.5 Flash also accept audio alone in `video-ref`. Use explicit modes when calling MCP. Bragi uploads local media through its temporary Relay. PDFs and provider asset IDs are unsupported on this route.
+
+Standard 2.0 and 2.5 offer 480p, 720p, 1080p and 4K. Fast, Mini and Flash offer 480p and 720p. Use 4–15 whole seconds on the 2.0 family and 4–30 on 2.5 and 2.5 Flash. Resolution defaults to 720p, duration to 5 seconds, and generated audio to on. Seedance 2.5 and Flash use Adaptive ratio for frame modes. APIMart has no Draft, Format, editing, extension, or native real-person enrollment controls for these pairings.
+
+Reference limits by model are:
+
+- 2.0, Fast and Mini allow up to 9 images, 3 videos and 3 audio clips.
+- 2.5 allows up to 30 images, 10 videos and 10 audio clips.
+- Flash allows up to 10 images, 5 videos and 5 audio clips.
+
+APIMart may apply additional limits on its active channel. Query `list_models` for the controls of your enabled pairing.
 
 TokenRouter Seedance maps `seedance-2.0` / `seedance-2.0-fast` to Dreamina model IDs and accepts reference images, audio, and videos. When both a TokenRouter key and TokenRouter Asset group ID are configured, Bragi routes reference images/audio/videos through that explicit ModelArk group and passes them as `asset://...`; without a group ID, local refs use temporary HTTPS URLs. BytePlus and Volcengine keep their own provider-scoped asset IDs.
 
@@ -232,7 +250,7 @@ The user has to configure at least one provider key and connect that provider to
 - DashScope key (video) → Wan 3.0 (Standard/Prime in plugin 1.45.0) + Wan 2.7 (Wan 2.7 includes `video-edit`)
 - DashScope key → Qwen Voice audio + Qwen 3.6 Plus text (native multimodal)
 - xAI key → Grok text/image/video/TTS
-- APIMart key → GPT Image 2, GPT Image 2 (Official), GPT Image 2.5, GPT-5.5, GPT-5.5 Pro, Kling 3.0 Omni, Kling 4.0, MiniMax-H3, Omni-Flash-Ext, Vidu Q4 Preview (plugin 1.45.0)
+- APIMart key → GPT Image 2, GPT Image 2 (Official), GPT Image 2.5, GPT-5.5, GPT-5.5 Pro, Kling 3.0 Omni, Kling 4.0, MiniMax-H3, Omni-Flash-Ext, Vidu Q4 Preview (plugin 1.45.0), and the five Seedance pairings (since 1.57.0)
 - SVRouter key → gateway `sv-*` routes for GPT Image 2 / GPT Image 2 (Official), selected image/video/audio models, and GPT-5.5 text. The stored settings key remains `svnewapi` for compatibility.
 - BFL key → FLUX.2 Klein 9B image generation
 - Runpod or fal.ai key → FLUX.2 Klein 9B image generation with provider-specific long-edge limits
