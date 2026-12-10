@@ -7,7 +7,7 @@ description: Drive an Obsidian Canvas as a node-based AI generation pipeline via
 
 Bragi Canvas turns an Obsidian `.canvas` file into a node-based AI generation pipeline: text nodes become prompts, arrows become data flow, and calling `generate` grows a new image / video / text / audio node next to the source. This skill is how an AI agent drives that pipeline through the plugin's MCP server.
 
-Current skill target: Bragi Canvas plugin **1.59.0**.
+Current skill target: Bragi Canvas plugin **1.59.1**.
 
 Use MAGI-2 when `list_models` advertises `magi-2` and the intended provider. Plugin 1.55.0 adds Pika as an opt-in route alongside Higgsfield. Check the advertised modes before generating.
 
