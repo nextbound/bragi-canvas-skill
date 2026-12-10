@@ -112,7 +112,7 @@ Gemini and DashScope upload large or non-inline refs through Bragi Relay. Claude
 
 ## 9. Video mode defaults from MCP are dumber than the UI's
 
-The Obsidian bottom bar auto-picks a smart mode based on upstream (1 img → first-frame, 2 img → first-last-frame, etc). Vidu Q4 Preview in plugin 1.45.0 follows this inference, including image plus audio selecting image-ref. For other models, if you pass no `mode`, it uses the **first mode in the model's `list_models` entry** (the active provider's first mode). For most video models that is `text-to-video`, but for a provider that only exposes a subset it is that subset's first mode (e.g. MuleRouter `wan-2.7` → `first-frame`). Always pass `mode` explicitly for video.
+The Obsidian bottom bar picks a mode based on connected files. MCP uses the first mode from `list_models` for most models and infers from connected files for models such as Vidu Q4 Preview, MAGI-2, and Wand Vega. Pass `mode` explicitly when choosing how to use a reference.
 
 ---
 
@@ -236,6 +236,8 @@ Transient network errors and HTTP 408, 429, or 5xx retry status/download checks 
 Retry countdowns and paused tasks stop the generating animation. Paused tasks show a large pause icon. Open **Checking details** using the information button in the top toolbar or the exclamation-mark button beside the bottom model pill to read the reason. Failed placeholders offer **Error details** in both locations. The circular arrow after the details button has the tooltip **Resume checking**; the placeholder menu and command palette also offer resume. Credentials, unknown responses and local storage errors pause immediately. Resume opens a fresh 15-minute window for the same task ID and never resubmits generation. Do not call `generate` to recover it. `status: "pending"` in MCP means retained, not necessarily actively checking; inspect `state` and `lastError`.
 
 SVRouter video placeholders show input preparation, reference upload/registration, waiting for reference approval, video submission, provider waiting, download and save stages. A reference-registration HTTP 502 means video submission has not started. Reference reads and gateway requests time out after 60 seconds, relay uploads after three minutes, and reference approval has a five-minute polling budget (plus an in-flight request). Video submission times out after 90 seconds without automatically replaying the POST; acceptance is uncertain in that case, so check with the provider before submitting again. Shared status requests time out after two minutes; SVRouter video downloads after three minutes. A timeout cannot cancel Obsidian's underlying HTTP operation. Pre-submission reference failures have no queued video task to resume.
+
+TokenHub's connection test checks the Singapore model catalog. A Wand Vega model can be absent from that list and still accept generation. Bragi checks an accepted task by ID and saves the downloaded MP4 to the vault. Result URLs expire after 12 hours. Use **Resume checking** for an accepted task that pauses. If submission was uncertain and returned no usable ID, check TokenHub before sending another generation.
 
 Source canvas, source node and output directory are captured before generation. Tasks on unopened canvases remain stored while another canvas is open or settings change. Downloaded file paths are saved before canvas updates, so a failed save can resume without another generation. If the placeholder was deleted, the output stays in the asset directory and a notice explains its location.
 
