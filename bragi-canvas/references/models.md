@@ -72,6 +72,11 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 | Seedance 2.0 | `seedance-2.0` | Volcengine / BytePlus / fal.ai / TokenRouter / Token360 / SVRouter / APIMart (since 1.57.0) | text-to-video, first-frame, image-ref, video-ref; first-last-frame through APIMart | `duration` (4–15s or Auto through existing providers), `ratio`, `resolution` (480p/720p/1080p/4k), `generate_audio` |
 | Seedance 2.0 Fast | `seedance-2.0-fast` | Volcengine / BytePlus / TokenRouter / Token360 / APIMart (since 1.57.0) | text-to-video, first-frame, image-ref, video-ref; first-last-frame through APIMart | `duration` (4–15s or Auto through existing providers), `ratio`, `resolution` (480p/720p), `generate_audio` |
 | Seedance 2.0 Mini (since 1.57.0) | `seedance-2.0-mini` | APIMart | text-to-video, first-frame, first-last-frame, image-ref, video-ref | `duration` (4–15s), `ratio`, `resolution` (480p/720p), `generate_audio` |
+| Wand Vega 1.0 Lite (unreleased) | `wand-vega-video-1.0-lite` | TokenHub Singapore | text-to-video, first-frame, first-last-frame, reference-to-video | `duration` (4–15s), `ratio`, `resolution` (768P default) |
+| Wand Vega 1.0 Pro (unreleased) | `wand-vega-video-1.0-pro` | TokenHub Singapore | text-to-video, first-frame, first-last-frame, reference-to-video | `duration` (Auto or 4–15s), `ratio`, `resolution` (720P default) |
+| Wand Vega 1.5 Lite (unreleased) | `wand-vega-video-1.5-lite` | TokenHub Singapore | text-to-video, first-frame, first-last-frame, reference-to-video | `duration` (Auto or 2–30s), `ratio` (no 21:9), `resolution` (720P default) |
+| Wand Vega 1.5 Pro (unreleased) | `wand-vega-video-1.5-pro` | TokenHub Singapore | text-to-video, first-frame, first-last-frame, reference-to-video | `duration` (Auto or 4–30s), `ratio`, `resolution` (720P default) |
+| Wand Vega 1.0 Max (unreleased) | `wand-vega-video-1.0-max` | TokenHub Singapore | text-to-video, reference-to-video (audio only) | `duration` (Auto or 4–15s), `ratio`, `resolution` (720P default) |
 | Kling 4.0 | `kling-4.0` | APIMart | text-to-video, first-frame, first-last-frame, keyframes, image-ref, video-ref, video-edit, video-extend | `duration` (3–30s), `resolution` (720p/1080p), `aspect_ratio`, `edit_duration` (source/3–30s), `audio_setting`; always stereo audio |
 | Kling 3.0 | `kling-3.0` | Kling / Pika / APIMart / fal.ai / TokenRouter / SVRouter | provider-dependent | `duration` (5/10s), `aspect_ratio`; Pika hides the quality selector; APIMart is Motion Control only |
 | Kling 3.0 Omni | `kling-3.0-omni` | Kling / APIMart | text-to-video, first-frame, first-last-frame, image-ref, video-ref, video-edit | `duration` (3–15s), `aspect_ratio`, `mode` (std/pro/4k), `multi_shot` (default true), mode-specific audio control |
@@ -91,6 +96,10 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 | Omni-Flash-Ext | `omni-flash-ext` | APIMart / SuChuang | text-to-video, first-frame, multi-image-ref, video-ref | `duration` (4/6/8/10s), `resolution` (720p/1080p/4k), `aspect_ratio` (16:9/9:16) |
 
 **All video generations are async.** `generate` returns `generation_started` and the result lands on the canvas minutes later.
+
+The unreleased TokenHub candidate uses the 1.59.1 base. Configure the Singapore key and enable each Wand Vega model in Bragi before using its `list_models` entry. All five also offer 480P, 1080P, 2K, and 4K. Duration defaults to 5 seconds and Auto is `"-1"` where offered. Ratio defaults to `adaptive` with 21:9, 16:9, 4:3, 1:1, 3:4, and 9:16 where offered.
+
+Wand Vega reference-to-video accepts up to 9 images, 3 videos, and 3 audio files, with a maximum of 12 files total. Wand Vega 1.0 Pro requires at least one image or video with audio references. Max accepts up to three audio files and its image reference feature requires asset-group configuration that this candidate does not expose. Frame modes take exactly one image or two ordered images. The candidate excludes 1.5 Pro draft and final linking, Max conversations, and asset-group creation.
 
 Fast H3 Omni requires plugin 1.43.0 and a deployed SVRouter Reactor
 worker/channel. Its gateway model ID is `sv-fast-h3-omni`; do not pass
@@ -225,7 +234,7 @@ Three audio-node utilities exist in the Obsidian UI, but they are **not MCP `gen
 
 - The catalogue is **provider-scoped**: `list_models` returns, for each model, only the modes and params of its *active* provider. A provider may expose a subset of a model's modes (e.g. MuleRouter `wan-2.7` is `first-frame` only). Never pass a mode or param taken from this doc or from another provider — use the model's `list_models` entry as the source of truth.
 - If you pass no `mode`, Bragi picks the **first mode in that `list_models` entry** (the active provider's first mode), not necessarily the catalogue default. Vidu Q4 Preview is the exception: one image defaults to first-frame, while multiple images or image plus audio default to image-ref. For MuleRouter `wan-2.7` that is `first-frame`, not `text-to-video`.
-- For video with reference images, the UI picks a smart default (1 img → `first-frame`, 2 img → `first-last-frame`, 3+ → `image-ref`). Except for Vidu Q4 Preview, MCP does **not** infer this for you — explicitly pass `mode` when you want something specific.
+- For video with reference images, pass `mode` explicitly when you want a specific role. Some models infer it from connected files. See the `generate` reference for Wand Vega and other models that infer modes in MCP.
 - Unsupported modes are rejected by MCP `generate` **before** the provider is called, with an error like `Mode "<mode>" is not supported by <provider> for <modelId>. Supported modes: …`. If a mode isn't in the `list_models` entry, don't pass it.
 
 ### Provider-effective params and reference delivery
