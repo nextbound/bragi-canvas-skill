@@ -97,7 +97,7 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 
 **All video generations are async.** `generate` returns `generation_started` and the result lands on the canvas minutes later.
 
-The unreleased TokenHub candidate uses the 1.59.1 base. Configure the Singapore key and enable each Wand Vega model in Bragi before using its `list_models` entry. All five also offer 480P, 1080P, 2K, and 4K. Duration defaults to 5 seconds and Auto is `"-1"` where offered. Ratio defaults to `adaptive` with 21:9, 16:9, 4:3, 1:1, 3:4, and 9:16 where offered.
+TokenHub support is available in Bragi Canvas 1.60.0 and later. Configure the Singapore key and enable each Wand Vega model in Bragi before using its `list_models` entry. All five also offer 480P, 1080P, 2K, and 4K. Duration defaults to 5 seconds and Auto is `"-1"` where offered. Ratio defaults to `adaptive` with 21:9, 16:9, 4:3, 1:1, 3:4, and 9:16 where offered.
 
 Wand Vega reference-to-video accepts up to 9 images, 3 videos, and 3 audio files, with a maximum of 12 files total. Wand Vega 1.0 Pro requires at least one image or video with audio references. Max accepts up to three audio files and its image reference feature requires asset-group configuration that this candidate does not expose. Frame modes take exactly one image or two ordered images. The candidate excludes 1.5 Pro draft and final linking, Max conversations, and asset-group creation.
 
