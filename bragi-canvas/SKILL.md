@@ -7,7 +7,7 @@ description: Drive an Obsidian Canvas as a node-based AI generation pipeline via
 
 Bragi Canvas turns an Obsidian `.canvas` file into a node-based AI generation pipeline: text nodes become prompts, arrows become data flow, and calling `generate` grows a new image / video / text / audio node next to the source. This skill is how an AI agent drives that pipeline through the plugin's MCP server.
 
-Current skill target: Bragi Canvas plugin **1.57.0**.
+Current skill target: Bragi Canvas plugin **1.59.0**.
 
 Use MAGI-2 when `list_models` advertises `magi-2` and the intended provider. Plugin 1.55.0 adds Pika as an opt-in route alongside Higgsfield. Check the advertised modes before generating.
 
@@ -156,6 +156,8 @@ Full parameter schemas, return shapes, and examples live in `references/tools.md
 - For **Midjourney on APIMart**, follow the prompt node's outgoing edges when the image placeholder clears. Each image candidate is a separate file node.
 
 **Models are not free text.** Always call `list_models` first to discover which models are actually connected in settings (it filters by available API keys and explicit provider-model connections), and what **modes and params the active provider accepts** — the entry is provider-scoped, so a model's modes/params there can be a subset of the catalogue (e.g. MuleRouter `wan-2.7` is `first-frame` only, with no `ratio`). For `type: "text"`, also read which upstream media kinds the active provider supports via `supportedInputs` / `unsupportedInputs`. Never guess a `modelId`, mode, or param.
+
+Generation uses the default listed in `provider`. If the user asks for an alternate in `providers`, call `list_models({ provider: "<provider id>" })` to inspect its capabilities and pass that same ID to `generate`. The override applies to this request only.
 
 ## Quickstart: generate an image from a prompt
 

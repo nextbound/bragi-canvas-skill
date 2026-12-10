@@ -118,7 +118,7 @@ The Obsidian bottom bar auto-picks a smart mode based on upstream (1 img → fir
 
 ## 9b. `list_models` is provider-scoped; modes and params differ by provider
 
-The same model can expose different modes and params depending on its active provider. `list_models` already returns the provider-effective set: a provider may offer a subset of modes (MuleRouter `wan-2.7` is `first-frame` only) and may narrow or hide params (MuleRouter `wan-2.7` hides `ratio`, uses lowercase resolutions). Never pass a mode or param taken from `references/models.md` or from another provider's row — read them from the model's own `list_models` entry.
+The same model can expose different modes and params depending on its active provider. `list_models` already returns the provider-effective set: a provider may offer a subset of modes (MuleRouter `wan-2.7` is `first-frame` only) and may narrow or hide params (MuleRouter `wan-2.7` hides `ratio`, uses lowercase resolutions). Read modes and params from the model's `list_models` entry. For a connected alternate, call `list_models({ provider })` first and pass the same `provider` to `generate`. If the provider fails, surface that error before considering a separate request.
 
 ---
 
@@ -245,7 +245,7 @@ HTTP 403 means an invalid Host or Origin, 415 requires JSON, 413 exceeds the bod
 
 ## Seedance draft identity and failures (plugin 1.44.0; SVRouter in 1.46.0)
 
-A BytePlus or SVRouter draft is identified by the persisted `bragiSeedanceDraft` marker, not by its 480p resolution or filename. The marker records which provider created the draft. Importing a video file alone does not restore draft identity. Keep the original canvas node. The action appears only while Seedance 2.5 is enabled and its active configured provider is the provider that created the draft; switching provider hides it.
+A BytePlus or SVRouter draft is identified by the persisted `bragiSeedanceDraft` marker, not by its 480p resolution or filename. The marker records which provider created the draft. Importing a video file alone does not restore draft identity. Keep the original canvas node. The action appears while Seedance 2.5 is enabled and the provider that created the draft remains connected and configured. Finalization uses that draft provider and its original model ID.
 
 Draft tasks expire after seven days according to BytePlus. Switching the BytePlus account or endpoint can make an existing draft inaccessible. Bragi submits using the saved task/API model IDs and current provider configuration; it does not predict expiry or validate account ownership locally. Submission rejection produces the normal failed output node with the upstream error. It leaves the draft intact and does not fall back to a fresh generation. A final already in progress from the same node is not submitted twice. Accepted final tasks use the existing task recovery behavior; **Resume checking** continues that task without paying for a new submission.
 
