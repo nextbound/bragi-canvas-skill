@@ -403,7 +403,7 @@ One RPC instead of 30.
 
 1. Call `list_models({ type: "video" })`. Confirm `seedance-2.5` is using BytePlus or SVRouter and its resolution options include `draft`.
 2. Keep the usual prompt, connected references, mode, and controls. Call `generate` with `params.resolution: "draft"` and track the returned placeholder using the usual async tools.
-3. Preview the completed 480p video. Select its node in Obsidian and click **Generate 1080p** or, on BytePlus versions that offer it, **Generate 4K** in the top toolbar when the result is suitable.
+3. Preview the completed 480p video. Select its node in Obsidian and click **Generate 1080p** or, on BytePlus in plugin 1.61.0 or later, **Generate 4K** in the top toolbar when the result is suitable.
 4. Track the separate final placeholder with the existing task tools. The draft remains available and the completed final does not offer draft finalization.
 
 Use the saved draft node within BytePlus's seven-day validity period and with an account that can access its task; for SVRouter, that means the same SVRouter account and Seedance 2.5 still active on SVRouter. Draft and final requests are billed independently. Changing the current prompt or references does not change finalization; make a new draft for those changes. Do not emulate this workflow by passing the same seed to a normal generation.

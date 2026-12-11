@@ -7,7 +7,7 @@ description: Drive an Obsidian Canvas as a node-based AI generation pipeline via
 
 Bragi Canvas turns an Obsidian `.canvas` file into a node-based AI generation pipeline: text nodes become prompts, arrows become data flow, and calling `generate` grows a new image / video / text / audio node next to the source. This skill is how an AI agent drives that pipeline through the plugin's MCP server.
 
-Current skill target: Bragi Canvas plugin **1.60.0**.
+Current skill target: Bragi Canvas plugin **1.61.0**.
 
 Use MAGI-2 when `list_models` advertises `magi-2` and the intended provider. Plugin 1.55.0 adds Pika as an opt-in route alongside Higgsfield. Check the advertised modes before generating.
 
@@ -20,7 +20,7 @@ Plugin 1.43.0 includes GPT Image 2.5 on SVRouter, Fast H3 Omni, and ordered
 and channel. Use `list_models` to confirm explicitly enabled models; model
 support in the plugin does not establish gateway or upstream availability.
 
-Plugin 1.44.0: Seedance 2.5 on BytePlus adds `resolution: "draft"` only when advertised by `list_models`; plugin 1.46.0 adds the same choice on SVRouter. Drafts finish as marked 480p video nodes; **Generate 1080p** or, on BytePlus versions that offer it, **Generate 4K** is a UI action on the draft node and only works through the provider that created the draft. See the draft workflow and gotchas before using it.
+Plugin 1.44.0: Seedance 2.5 on BytePlus adds `resolution: "draft"` only when advertised by `list_models`; plugin 1.46.0 adds the same choice on SVRouter. Drafts finish as marked 480p video nodes; **Generate 1080p** or, on BytePlus in plugin 1.61.0 or later, **Generate 4K** is a UI action on the draft node and only works through the provider that created the draft. See the draft workflow and gotchas before using it.
 
 ## When to use this skill
 
