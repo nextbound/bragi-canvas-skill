@@ -224,6 +224,9 @@ Wan Prime (plugin 1.45.0): keep `modelId: "wan-3.0"` and pass `params: { variant
 
 MAGI-2 uses `modelId: "magi-2"` for all its modes. Plugin 1.47.0 supports `text-to-video` with a prompt and no media. Starting with plugin 1.48.0, when `list_models` offers the additional modes, omit `mode` to infer it from connections, or pass `first-frame` (one image), `first-last-frame` (two ordered images), or `reference-to-video` (any supported reference media). Set `reference-to-video` explicitly to use one or two images as guides. The media modes allow an empty prompt. For silent output use `params: { generate_audio: "false" }`. MCP accepts an optional `seed` from 0 to 4294967295. Omit it or pass `-1` for a random seed, which is also the canvas generator behavior. Track the accepted job through the usual video placeholder.
 
+When the active provider is Sand AI, MAGI-2 supports only text-to-video and general image-reference video. Both require prompt text. Connect one to ten images as general references, not first or last frames; video, audio and PDF reference files are not supported on this route. Resume checks on the existing task rather than submitting again.
+
+
 In the unreleased TokenHub candidate, use the exact Wand Vega `modelId` from `list_models` and connect reference files with canvas arrows. An omitted mode infers text-to-video, first-frame for one image, first-last-frame for two images, or reference-to-video for more images or any video or audio, subject to the model's modes. Select `reference-to-video` explicitly to use one or two images as references. In Max, this mode accepts audio only. Valid media modes permit an empty prompt. Pass only the advertised `resolution`, `ratio`, and `duration` values. Track the accepted task through the video queue.
 
 **Params**

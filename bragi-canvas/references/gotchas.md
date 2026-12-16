@@ -172,6 +172,9 @@ Through SVRouter (plugin 1.52.0+), Seed Audio 1.5 runs as a gateway task that th
 
 MAGI-2 reads the target and connected text nodes. Text-to-video requires a prompt and no media. In builds with frame and reference modes, frame generation uses the visible order of the connected images. Reference-to-video accepts up to 10 images, 5 MP4/MOV videos, and 5 WAV/MP3 audio clips, including audio alone. Higgsfield requires each video or audio clip to run 2–30 seconds, with 30 seconds total per modality. Bragi relays local files to temporary HTTPS URLs. PDF references are unsupported. Higgsfield runs one MAGI-2 generation at a time per account by default, so an accepted request may wait in the provider queue. Bragi checks a MAGI-2 task for up to 45 minutes per checking window. If checking pauses, **Resume checking** starts a new 45-minute window for the saved task.
 
+When the active provider is Sand AI, MAGI-2 supports only text-to-video and general image-reference video. Both require prompt text. Connect one to ten images as general references, not first or last frames; video, audio and PDF reference files are not supported on this route. Resume checks on the existing task rather than submitting again.
+
+
 ---
 
 ## 10. `batchCount` caps at 4
