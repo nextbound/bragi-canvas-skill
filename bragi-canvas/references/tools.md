@@ -170,7 +170,7 @@ This is an indexed list, not a full vault enumeration. Open a specific canvas by
 
 ### `open_canvas`
 **Params** `{ path }`.
-Open or reuse a saved canvas in the background without a confirmation dialog. Returns `{ path, bound }`. With an initialized session it also binds that session. If `bound` is false, pass `canvasPath` on every subsequent call.
+Open or reuse a saved canvas in the background without a confirmation dialog. Returns `{ path, bound }`. With an initialized session it also binds that session. If `bound` is false, pass `canvasPath` on every subsequent call. Version 1.63.1 preserves the foreground tab even with automatic tab focus enabled. If Obsidian cannot create a background tab, open the board manually and use `bind_canvas`.
 
 ---
 

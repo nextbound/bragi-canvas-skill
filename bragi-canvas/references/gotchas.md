@@ -185,7 +185,7 @@ When the active provider is Sand AI, MAGI-2 supports only text-to-video and gene
 
 ## 11. Target the intended canvas
 
-Use `list_open_canvases` for open boards and `list_canvases` for previously seen paths. `open_canvas` opens a saved board in the background without prompting. `bind_canvas` needs an initialized session. A shared connection can also share its binding. Always send the top-level `canvasPath` on parallel calls, including task checks.
+Use `list_open_canvases` for open boards and `list_canvases` for previously seen paths. With plugin 1.63.1 or later, `open_canvas` leaves the current tab in place even when Obsidian focuses new tabs by default. On 1.63.0, prefer already open boards to avoid changing tabs. If background tabs are unavailable, have the user open the intended board, then confirm its exact path and bind it. Never retry against an unrelated active board. `bind_canvas` needs an initialized session. A shared connection can also share its binding. Always send the top-level `canvasPath` on parallel calls, including task checks.
 
 Wait for each open or bind to finish before dependent calls. Writes to one board run in sequence. A series of calls is not atomic. If another editor changes a node, re-read it before updating. Pass `expectedText` to guard a text edit and wait if the node is being edited. Keep the board open until results land.
 
