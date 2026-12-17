@@ -4,6 +4,22 @@ Concrete multi-step flows you can execute end-to-end via MCP tools. Each assumes
 
 ---
 
+## Multi Canvas MCP
+
+For two projects, give each agent an exact path. Both agents can also use the same path and work on different nodes. Choose separate positions for new nodes.
+
+```js
+// Agent A with its own session
+bind_canvas({ path: "Projects/A.canvas" })
+create_text_node({ canvasPath: "Projects/A.canvas", text: "Wide shot", x: 0, y: 0 })
+
+// Agent B using a shared or stateless connection
+open_canvas({ path: "Projects/B.canvas" })
+create_text_node({ canvasPath: "Projects/B.canvas", text: "Close-up", x: 500, y: 0 })
+```
+
+Wait for each response before the next dependent step. Use the returned node ID and the same `canvasPath` for connections, `get_upstream`, `generate` and result checks. For a shared text node, read it and pass `expectedText` with the new text. If the check fails, reconcile the changes first.
+
 ## 1. Generate an image from an existing prompt node
 
 ```

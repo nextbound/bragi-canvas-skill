@@ -1,6 +1,8 @@
 # Bragi Canvas MCP tools — full reference
 
-All tools are exposed by the Bragi Canvas MCP server. Depending on the host, the tool prefix may appear as `mcp__bragi_canvas__` (hyphen normalized to underscore) or `mcp__bragi-canvas__`. Every tool operates on the **currently active** `.canvas` file in Obsidian (except `list_canvases` / `open_canvas` / `get_active_canvas_info`).
+All tools are exposed by the Bragi Canvas MCP server. Depending on the host, the tool prefix may appear as `mcp__bragi_canvas__` (hyphen normalized to underscore) or `mcp__bragi-canvas__`.
+
+**Multi Canvas MCP (1.63.0)**. All node, edge, file, selection, layout, generation and canvas read/write calls accept an optional top-level `canvasPath`. Use an open vault-relative path ending in `.canvas`. An explicit path overrides the session binding for that call only. Without either, these calls follow the active tab. A closed named target fails instead of falling back. Model discovery is independent of the canvas.
 
 Errors are thrown as plain strings. Most common:
 - `No active canvas open in Obsidian`
@@ -9,7 +11,8 @@ Errors are thrown as plain strings. Most common:
 - `Mode "<mode>" is not supported by <provider> for <modelId>. Supported modes: …` (the active provider does not offer that mode)
 - `Node contains no prompt text`
 - `Self-loop not allowed: <id>`
-- `cancelled by user` (from `open_canvas` when the confirmation modal is dismissed)
+- `Canvas not open` or `Canvas closed or changed` when the target is unavailable
+- HTTP 404 for an expired session. Initialize a new session and rebind.
 - `Unauthorized` (HTTP 401 when MCP access token is set but missing/wrong)
 
 ---
@@ -42,7 +45,8 @@ Raw JSON of the entire canvas. **Size-capped at 100KB** — if the canvas is lar
 **Params** `{ text, x, y, width?=300, height?=200 }` → `{ id }`
 
 ### `update_node`
-**Params** `{ id, text?, x?, y?, width?, height?, color? }`
+**Params** `{ id, text?, expectedText?, x?, y?, width?, height?, color? }`
+Use `expectedText` to reject an edit based on stale text. A node being edited in Obsidian rejects updates and deletion.
 Geometry-only edits use Canvas `moveAndResize`. Text or color edits rebuild the node through `importData({ ...full, nodes })`; this avoids Obsidian Canvas live-state corruption that can happen when external MCP calls use UI-oriented `setText()` / `setData()` paths.
 
 ### `delete_node`
@@ -152,7 +156,13 @@ Throws if the node isn't an image or audio file node. Supported audio files incl
 ## Canvas switching
 
 ### `get_active_canvas_info`
-No params. Returns `{ path, basename, nodeCount, edgeCount }` — or `null` if no canvas is active.
+`{ canvasPath? }` returns `{ path, basename, nodeCount, edgeCount, isActive }` for the effective target. An unbound call without an active canvas returns `null`. Use `isActive` to check whether the target is in the foreground.
+
+### `list_open_canvases`
+No params. Returns `[{ path, basename, isActive }]` for open canvases. Compare full paths when names match.
+
+### `bind_canvas`
+`{ path: string | null }` binds an open board to this initialized MCP session. Pass `null` to clear the binding. Returns `{ path, bound }`. Preserve the `Mcp-Session-Id` header. Session deletion, server restart and reconnecting with a new ID end the binding.
 
 ### `list_canvases`
 No params. Returns `.canvas` files Bragi has seen in this vault: `[{ path, basename }]`.
@@ -160,18 +170,17 @@ This is an indexed list, not a full vault enumeration. Open a specific canvas by
 
 ### `open_canvas`
 **Params** `{ path }`.
-**Requires user confirmation** — pops a modal asking "Switch canvas?". If dismissed, throws `cancelled by user`.
-**Returns** `{ path }` once opened.
+Open or reuse a saved canvas in the background without a confirmation dialog. Returns `{ path, bound }`. With an initialized session it also binds that session. If `bound` is false, pass `canvasPath` on every subsequent call.
 
 ---
 
 ## Selection
 
 ### `get_selection`
-No params. Currently selected nodes.
+`{ canvasPath? }` returns the session selection for a targeted board, or the visible selection until a private selection is made.
 
 ### `select_node`
-**Params** `{ id }`. Replaces selection with just this node.
+**Params** `{ id }`. On a bound or explicit board the selection stays private to the session and canvas. Stateless clients cannot set a private selection. Unbound calls without a path still change the visible selection.
 
 ---
 
@@ -241,7 +250,7 @@ In the unreleased TokenHub candidate, use the exact Wand Vega `modelId` from `li
 **Returns**
 ```
 { status: "generation_started",
-  modelId, provider, mode,
+  canvasPath, modelId, provider, mode,
   placeholderIds: ["<id1>", "<id2>", ...],    // one per batchCount
   expectedOutputType: "image" | "video" | "text" | "audio",
   hint: "<what to do next>" }
@@ -252,17 +261,17 @@ In the unreleased TokenHub candidate, use the exact Wand Vega `modelId` from `li
 - For `video` and async `audio` such as Mureka or Sonilo Music: call `list_pending_tasks` or `get_task_status(taskId)` after the provider has submitted the task. When the task disappears, inspect the placeholder as above.
 
 ### `list_pending_tasks`
-No params. Returns all retained async audio and video tasks, including closed canvases and tasks needing attention:
+`{ canvasPath? }` filters retained async audio and video tasks by explicit or bound path, including closed canvases. Without either, returns all retained tasks.
 ```
 [{ taskId, modelName, providerName, outputType: "audio" | "video", sourceNodeId,
    placeholderNodeId, canvasPath, elapsedMs,
    state: "waiting-canvas" | "polling" | "downloading" | "retrying" | "needs-attention" | "ready-to-apply",
    nextRetryAt?, lastError?, retryCount?, checkDeadlineAt? }, ...]
 ```
-`nextRetryAt` and `checkDeadlineAt` are Unix timestamps in milliseconds; `lastError` is a short diagnostic. `retryCount` counts consecutive failed checks and resets after a successful pending response or manual resume. Automatic checking pauses after five retries or a 15-minute checking window. `downloading` is reported when the provider exposes that phase (currently SVRouter video). A waiting or attention state does not authorize a new generation request. Open the source canvas and use **Resume checking** after fixing the issue. Empty means no retained tasks.
+`nextRetryAt` and `checkDeadlineAt` are Unix timestamps in milliseconds; `lastError` is a short diagnostic. `retryCount` counts consecutive failed checks and resets after a successful pending response or manual resume. Automatic checking pauses after five retries or a 15-minute checking window. `downloading` is reported when the provider exposes that phase (currently SVRouter video). A waiting or attention state does not authorize a new generation request. Open the source canvas and use **Resume checking** after fixing the issue. Empty means no retained tasks within the requested scope.
 
 ### `get_task_status`
-**Params** `{ taskId }`
+**Params** `{ taskId, canvasPath? }`. A task outside the explicit or bound path returns `not_found`.
 **Returns**
 - `{ status: "pending", taskId, modelName, providerName, outputType: "audio" | "video", ..., elapsedMs, state, nextRetryAt?, lastError?, retryCount?, checkDeadlineAt? }` — retained; inspect `state` to distinguish active, retrying and paused checks. State and timing fields have the same meaning as `list_pending_tasks`.
 - `{ status: "not_found", taskId }` — completed, failed, or never existed. Inspect `placeholderNodeId` on the canvas to see the actual outcome.
