@@ -54,7 +54,7 @@ In Obsidian:
 
 1. Install and enable the Bragi Canvas plugin.
 2. Enable **MCP Server** in Bragi Canvas settings.
-3. Keep a `.canvas` file open as the active Obsidian tab.
+3. Use an open canvas or give the agent the exact path of a saved board. Starting with 1.63.0, connected clients can open boards without a confirmation prompt.
 4. If you set an MCP access token, pass it as a bearer token in your agent's MCP config.
 
 Default MCP URL:
@@ -184,6 +184,10 @@ Register an MCP server named `bragi-canvas` with URL `http://127.0.0.1:17775/mcp
 Then install the AgentSkills-compatible skill from `nextbound/bragi-canvas-skill`, path `bragi-canvas`.
 After setup, refresh MCP servers and skills, then verify the Bragi Canvas tools are available.
 ```
+
+## Multi Canvas MCP
+
+Give each agent its own target path. Agents can share one board or use different ones without switching your tab. Use `list_open_canvases` and `bind_canvas` with dedicated sessions. Pass `canvasPath` on each call when sessions may be shared. See the [tool reference](bragi-canvas/references/tools.md).
 
 ## Smoke Test
 

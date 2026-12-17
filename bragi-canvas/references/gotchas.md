@@ -183,13 +183,11 @@ When the active provider is Sand AI, MAGI-2 supports only text-to-video and gene
 
 ---
 
-## 11. Switching canvases requires user confirmation
+## 11. Target the intended canvas
 
-Canvas-mutating and reading tools always target the currently active canvas leaf. You can inspect Bragi-known canvases with `list_canvases` and switch with `open_canvas({ path })` — but `open_canvas` pops a modal asking the user to confirm. If they dismiss it you get `cancelled by user`.
+Use `list_open_canvases` for open boards and `list_canvases` for previously seen paths. `open_canvas` opens a saved board in the background without prompting. `bind_canvas` needs an initialized session. A shared connection can also share its binding. Always send the top-level `canvasPath` on parallel calls, including task checks.
 
-`list_canvases` is intentionally an indexed known-canvas list, not a full vault scan. If the user gives an exact canvas path, call `open_canvas({ path })` directly.
-
-If the user switches tabs manually mid-session, your next tool call targets the new tab.
+Wait for each open or bind to finish before dependent calls. Writes to one board run in sequence. A series of calls is not atomic. If another editor changes a node, re-read it before updating. Pass `expectedText` to guard a text edit and wait if the node is being edited. Keep the board open until results land.
 
 ---
 
@@ -215,7 +213,7 @@ Toggling `Enable MCP server` starts/stops the server live, but changing `MCP por
 
 | Error | Cause |
 |-------|-------|
-| `No active canvas open in Obsidian` | No `.canvas` tab is active. Ask the user to open one. |
+| `No active canvas open in Obsidian` | No target or active canvas. Use an authorized board path. |
 | `Node not found: <id>` | Wrong id, or the node was just deleted. |
 | `Edge not found: <id>` | Wrong edgeId. |
 | `Model not found: <id>` | `modelId` isn't in the hardcoded catalogue. Typo or wrong provider prefix. |
