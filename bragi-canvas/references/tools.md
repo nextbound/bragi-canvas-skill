@@ -293,4 +293,7 @@ Bragi polls the APIMart task in the background. Check the canvas for the connect
 
 Use `muse-video-ext` only when advertised. Omitting mode infers `text-to-video` without media or `image-ref` for any connected reference images. Supply a prompt in either case.
 
+For Muse Video 2.0 Ext, select `muse-video-2-ext`. Use `text-to-video` with no media, `first-frame` with one opening image, `first-last-frame` with two ordered images, or `image-ref` with 1–10 ordered appearance references. Specify `image-ref` explicitly to avoid automatic frame inference. Write a prompt in every mode. Use 4–30 whole seconds at 720p; pass `generate_audio: "false"` for silent output. Connected video, audio and PDFs are not supported by Bragi for this model. Local images have an 11 MiB combined original-file limit. The earlier `muse-video-ext` keeps its original modes and defaults.
+
+
 When advertised, call `kling-v4-long-image` with mode `image-ref-to-image`, a prompt and 1–3 ordered image nodes. Its parameters are `length` (short, medium, long) and `resolution` (1K, 2K). Wait for the result node as usual.
