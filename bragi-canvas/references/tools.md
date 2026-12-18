@@ -297,3 +297,7 @@ For Muse Video 2.0 Ext, select `muse-video-2-ext`. Use `text-to-video` with no m
 
 
 When advertised, call `kling-v4-long-image` with mode `image-ref-to-image`, a prompt and 1–3 ordered image nodes. Its parameters are `length` (short, medium, long) and `resolution` (1K, 2K). Wait for the result node as usual.
+
+### APIMart PixVerse V7
+
+Use model ID pixverse-v7 when available in list_models. An omitted mode infers from connected media; explicitly pass reference-to-video if a single image is a Fusion reference rather than a first frame. Pass a whole duration from 3 to 60 and lowercase 2k for 2K; set audio to the string "true" to request an audio track. Connect media with Canvas arrows, not provider payload parameters. First-frame and audio-only Fusion can omit the prompt. Track the resulting video placeholder through the normal task queue.
