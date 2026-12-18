@@ -16,9 +16,9 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | GPT Image 2.5 | `gpt-image-2.5` | APIMart / SVRouter | text-to-image (accepts up to 16 image refs) | `variant` (flare/sunburst), `aspectRatio` (15 + Auto), `imageSize` (1K/2K/4K), `quality` (Auto/Low/Medium/High/Extra high/Max) |
 | Muse Image (1.54.0+) | `muse-image-ext` | APIMart | text-to-image (0–9 ordered image refs) | `aspectRatio` (Auto + 7 ratios) |
 | Kling 4.0 long image (1.53.0+) | `kling-v4-long-image` | APIMart | image-ref-to-image (1–3 product images) | `length` (short/medium/long), `resolution` (1K/2K) |
-| Nano Banana Pro | `nano-banana-pro` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image | `aspectRatio` (10), `imageSize` (1K/2K/4K) |
+| Nano Banana Pro | `nano-banana-pro` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image | `aspectRatio` (10), `imageSize` (1K/2K/4K), `background` (Auto/Transparent on 1.67.1+) |
 | Nano Banana 2 | `nano-banana-2` | Gemini / fal.ai / TokenRouter / APIMart | text-to-image | `aspectRatio` (14), `imageSize` (512/1K/2K/4K) |
-| Nano Banana 3 (1.58.0+) | `nano-banana-3` | Gemini Developer API (paid tier) | text-to-image (optional ordered image refs) | `aspectRatio` (10), `imageSize` (1K/2K/4K) |
+| Nano Banana 3 (1.58.0+) | `nano-banana-3` | Gemini Developer API (paid tier) | text-to-image (optional ordered image refs) | `aspectRatio` (10), `imageSize` (1K/2K/4K), `background` (Auto/Transparent on 1.67.1+) |
 | Grok Imagine | `grok-imagine` | xAI / fal.ai | text-to-image, image-ref-to-image | xAI Image 2.0: `aspectRatio` (14 incl. Auto), `resolution` (1K/2K), `quality` (Low/Medium); fal.ai keeps 9 legacy ratios |
 | Midjourney | `midjourney` | Legnext / APIMart | text-to-image | `version`: `v8.2` or `niji-7`, plus `niji-8` on APIMart. Other controls depend on the selected version and provider. |
 | Luma Uni-1 | `luma-uni-1` | Luma | text-to-image, image-ref-to-image | `aspectRatio` (5) |
@@ -57,7 +57,7 @@ FLUX.2 Klein 9B supports text-to-image and single reference image generation thr
 
 GPT Image 2 accepts ordered upstream image nodes as references while keeping MCP mode `text-to-image`; do not pass `image-ref-to-image` for this model. Through MCP, connect each image node to the prompt node with `toEnd: "arrow"`, then call `generate` on the prompt node; Bragi waits for the newly imported edge state before reading the images. When GPT Image 2 uses TokenRouter, Bragi keeps those image refs inline and uploads them as multipart files to `/v1/images/edits`; TokenRouter ModelArk Asset IDs are only for Seedance refs.
 
-Nano Banana 3 is an opt-in Gemini Developer API model available starting in Bragi Canvas 1.58.0. Use `nano-banana-3` only when `list_models` advertises it. Connect up to 14 image nodes to a prompt node and use `text-to-image`. Bragi sends the images inline in canvas order, with a combined 20 MB request limit including the encoded images and prompt. Each generation saves one final raster image. Defaults are `aspectRatio: "1:1"` and `imageSize: "1K"`.
+Nano Banana 3 is an opt-in Gemini Developer API model available starting in Bragi Canvas 1.58.0. Use `nano-banana-3` only when `list_models` advertises it. Connect up to 14 image nodes to a prompt node and use `text-to-image`. Bragi sends the images inline in canvas order, with a combined 20 MB request limit including the encoded images and prompt. Each generation saves one final raster image. Defaults are `aspectRatio: "1:1"` and `imageSize: "1K"`. Starting in 1.67.1, choose `background: "transparent"` to request a PNG with an alpha channel. Omit it or use `background: "auto"` to retain the default behavior. Only pass this parameter when `list_models` advertises it.
 
 MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions inside MuleRouter's 256–1536 px range, then submits an async CarrotHub image task internally. Qwen Image Edit Spicy uses only the first ordered upstream image. Bragi waits for completion and writes the returned image URL to the canvas.
 
