@@ -67,13 +67,15 @@ The model will receive both concatenated.
 
 ---
 
-## 5. Reference ordering is drag-sortable — but deterministic from MCP
+## 5. Check reference order before using numbered labels
 
-When multiple upstream images feed one node, the order Bragi uses is stored on the downstream node as `bragiImageOrder` (similarly `bragiTextOrder`, `bragiAudioOrder`). If you haven't set it, order falls back to edge creation order.
+Connect sources in the intended order. Bragi restores the order saved by dragging the media row, including image and audio positions from older canvases. Reorder the row in Canvas. MCP has no direct sort command.
 
-To inspect ordering from MCP, call `get_upstream(id)`. The `images` array is ordered and `textRefs` shows ordered text / `.md` refs. `audios` also follows the visible drag order, with duplicate files removed, matching generation. Recheck this array after reordering before using numbered audio references. The `prompts` array is only a raw edge-parser view; `.md` refs may appear as `__md__:<path>`, and final generation resolves ordered text / `.md` refs internally.
+In 1.68.0, `get_upstream.mediaRefs` shows one entry per file. For example, a video between two images gives `@img1`, `@vid1`, `@img2`. A change within one type can reassign its labels. Check the prompt after a move. The plugin keeps the original wording and expands explicit labels in the submitted copy. An out-of-range label can stop a run before submission.
 
-To *control* order from MCP, create the edges in the desired order, or use `read_canvas` to inspect/set the order array directly (then `update_node` — but note `update_node` only exposes standard fields; custom order fields require a raw canvas write, which the MCP doesn't expose cleanly).
+Natural language works without labels. Prefer names and types over global positions such as “the second one” because providers can group files by type. Model support varies. Keep literal speech scripts and model-specific syntax such as Kling keyframe blocks intact.
+
+Read `textRefs` for the separate text and Markdown order. The raw `prompts` list may show `__md__:<path>`. Generation resolves the full connected text in order before adding the local prompt.
 
 ---
 
