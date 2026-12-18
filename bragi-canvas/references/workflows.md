@@ -134,7 +134,7 @@ Two images → a video that morphs from the first to the second.
    })
 ```
 
-The drag-sort order of the two images (stored as `bragiImageOrder` on the node) decides which is first and which is last. To control it deterministically, check `get_upstream(motionPromptId).images` ordering.
+The first and second images in the mixed row set the first and last frames. Check `get_upstream(motionPromptId).images` before generating.
 
 ---
 
@@ -291,14 +291,16 @@ For Qwen on DashScope with video refs, use `modelId: "qwen-3-6-plus"` and ensure
 Before spending on a model call, confirm the upstream graph:
 
 ```
-get_upstream(nodeId)  →  { prompts, images, videos, audios, pdfs, textRefs }
+get_upstream(nodeId)  →  { prompts, mediaRefs, images, videos, audios, pdfs, textRefs }
 ```
 
 Use this to verify:
 - That the expected text / `.md` refs are present in `textRefs`
-- That reference images are in the order you expect
-- That `audios` matches the intended numbered audio references; inspect again after dragging the audio chips into a new order
+- That each label in `mediaRefs` points to the intended file
+- That `images`, `videos` and `audios` match the intended order within each type
 - That no stray undirected edge is missing (absent refs = missing arrow direction)
+
+For a model that accepts all three types, try “Keep the subject from @img1, follow the camera move in @vid1 and cut on the last beat of @aud1.” Check the mode first.
 
 `get_upstream.prompts` is a raw quick view and may contain `__md__:<path>` entries. Generation itself resolves ordered text / `.md` refs internally.
 
