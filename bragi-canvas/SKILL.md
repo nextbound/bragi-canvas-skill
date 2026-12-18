@@ -152,7 +152,7 @@ Full parameter schemas, return shapes, and examples live in `references/tools.md
 - the prompt text is read from the target node (its `text` if it's a text node; the file contents if it's a `.md` file node)
 - any *upstream* text nodes are concatenated before that prompt (in drag-sort order)
 - any *upstream* image / video / audio / PDF file nodes become reference inputs to models that support them
-- the output node is created to the right of the source and auto-connected with an edge
+- the output node is placed near the source and auto-connected with an edge. If the prompt is inside a Canvas frame, Bragi uses the innermost containing frame and looks for room inside it; resize a cramped frame if Bragi cannot safely make room
 
 **`generate` returns immediately with placeholder IDs.** The call returns `{ status: "generation_started", placeholderIds: [...], expectedOutputType }` before the real work starts. A shimmering placeholder node is created synchronously at each ID; the provider call continues in the background. To track progress:
 - For **video and async audio such as Mureka or Sonilo Music**: use `list_pending_tasks` / `get_task_status` — they surface the persistent TaskQueue. Inspect `state`: retrying or paused tasks remain in the queue. Five failed automatic retries or a 15-minute checking window pauses checks and stops the animation; **Resume checking** retains the accepted task ID. When a task disappears, inspect the placeholder node: it's either been replaced by a real file node (success) or coloured red with an error message (failure).
