@@ -89,6 +89,7 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 | Veo 3.1 Lite | `veo-3.1-lite` | Gemini | text-to-video, first-frame (no image-ref) | same as 3.1 |
 | Grok Video | `grok-video` | xAI / fal.ai / SVRouter | provider-dependent; xAI Video 1.5 adds video-edit, fal.ai/SVRouter keep text-to-video, first-frame, image-ref, video-extend | `duration` (xAI 1–15s; extend 2–10s), `aspect_ratio` (7), `resolution` (480p/720p/1080p; image-ref max 720p) |
 | MiniMax-H3 | `minimax-h3` | APIMart / Pika | text-to-video, first-frame, first-last-frame, image-ref, video-ref | `duration` (4–15s), `resolution` (2K/768P), `aspect_ratio` (Adaptive + 6 fixed ratios), `watermark` |
+| PixVerse V7 (check list_models) | `pixverse-v7` | APIMart | text-to-video, first-frame, reference-to-video | `duration` (3–60s), `resolution` (480p/720p/1080p/2k), `aspect_ratio`, `audio` off by default |
 | Muse Video (1.53.0+) | `muse-video-ext` | APIMart | text-to-video, image-ref | `duration` (2–10s, default 10), `resolution` (720p), `aspect_ratio` (Auto + 7 ratios); output includes audio |
 | Muse Video 2.0 Ext (1.65.0+) | `muse-video-2-ext` | APIMart | text-to-video, first-frame, first-last-frame, image-ref | `duration` (4–30s, default 10), `resolution` (`720p`), `aspect_ratio` (Auto + 8 ratios), `generate_audio` (`true` by default or `false`) |
 | Happywan (1.55.0+) | `happywan` | Pika | reference-to-video | `duration` (2–45s or Auto), `resolution` (480p/720p/1080p), `aspect_ratio` (Adaptive or fixed), `generate_audio`, `watermark` (MCP) |
@@ -299,3 +300,7 @@ The only generation parameter is `aspectRatio`. Its values are `auto` (default),
 Muse Video requires a prompt and supports text only or 1–9 ordered reference images, up to 11 MiB in original total size, with no video, audio, or PDF references. Auto omits the aspect-ratio field. One or two images remain ordinary references, not explicit video frames. Actual output dimensions follow the delivered asset.
 
 Kling 4.0 long image supports the ecommerce product-page workflow only. Connect one to three product images to a prompt node. Each task produces one tall PNG; `resolution` selects its width tier (default 1K) and `length` (default medium) influences height. Webpage mode and reference roles are not supported. Enable these models explicitly and confirm that they appear in `list_models`.
+
+### PixVerse V7 on APIMart
+
+Enable PixVerse V7 through APIMart before using it. Use text-to-video with a prompt, first-frame with exactly one image, or reference-to-video (Fusion) with up to 30 JPEG/PNG/WebP images, five MP4/MOV videos, and five MP3/M4A/WAV/AAC audio clips. Cite references in their connected order using @Image1, @Video1, and @Audio1. Each clip must be at least three seconds; the video and audio totals are each limited to 30 seconds. Audio-only Fusion and first-frame allow an empty prompt; other modes require one. To use one image as a visual guide rather than the opening frame, select Fusion explicitly. First-frame inherits its aspect ratio. The optional output audio switch is independent of audio input.
