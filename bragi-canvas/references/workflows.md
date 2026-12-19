@@ -22,7 +22,7 @@ Wait for each response before the next dependent step. Use the returned node ID 
 
 ## Asynchronous review
 
-Use the inline reviews development build. Confirm the path and use actual IDs from `list_nodes`. The following calls are sequential; replace example keys with new, nonsecret IDs per operation. Save the successful thread ID instead of posting the question again.
+Use Bragi Canvas 1.70.0 or later. Confirm the path and use actual IDs from `list_nodes`. The following calls are sequential; replace example keys with new, nonsecret IDs per operation. Save the successful thread ID instead of posting the question again.
 
 ```js
 const canvasPath = "Projects/A.canvas"

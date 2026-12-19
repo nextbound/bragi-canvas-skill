@@ -176,7 +176,7 @@ Open or reuse a saved canvas in the background without a confirmation dialog. Re
 
 ---
 
-## Inline reviews (development build)
+## Inline reviews (1.70.0 and later)
 
 Check `tools/list` for support. These six tools only operate on an **open, named target**. Add a top-level `canvasPath` to each call or use an initialized session bound to that board. Rebind after reconnecting or renaming. An explicit path overrides the binding for that call. Missing, closed or changed targets fail; never retry against the active tab.
 
@@ -260,7 +260,7 @@ Notes:
 ### `generate`
 Trigger a generation. The call returns once the placeholder appears. The provider call runs in the background.
 
-In the canvas review build, allow 400 × 144 canvas units for each new audio output. Its placeholder and result share the same size. Existing cards retain their dimensions. For imports, use the separate defaults under `create_file_node`.
+In 1.70.0 and later, allow 400 × 144 canvas units for each new audio output. Its placeholder and result share the same size. Existing cards retain their dimensions. For imports, use the separate defaults under `create_file_node`.
 
 For Seedance 2.5 Draft Mode (plugin 1.44.0), use `params: { resolution: "draft" }` only when the active BytePlus or SVRouter (plugin 1.46.0) entry in `list_models` offers it. Other parameters keep their normal meanings. The existing async placeholder and return shape are unchanged. The resulting video node carries `bragiSeedanceDraft` in raw `read_canvas` data; compact `get_node` / `list_nodes` views do not expose this marker. Do not fabricate the marker or use ordinary `480p` to request a draft. Finalization is the **Generate 1080p** or, on BytePlus in plugin 1.62.0 or later, **Generate 4K** toolbar action in Obsidian; there is no new MCP finalization tool.
 
