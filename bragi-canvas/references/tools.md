@@ -213,10 +213,12 @@ Use a unique `idempotencyKey` (1–256 nonblank characters, no secrets) per boar
 ## Selection
 
 ### `get_selection`
-`{ canvasPath? }` returns the session selection for a targeted board, or the visible selection until a private selection is made.
+`{ canvasPath?, visibleOnly? }` returns the same array of nodes as before. When `tools/list` advertises `visibleOnly`, set it to `true` to read the user's visible node selection on the named board. Otherwise the session's private selection on that canvas takes precedence, with visible selection as the fallback. A deleted private target returns an empty array.
+
+On older builds omit `visibleOnly`. For a targeted call with a private selection, ask for a node ID or read from a fresh session if the user's selection matters. Do not assume that passing an unadvertised field will have any effect.
 
 ### `select_node`
-**Params** `{ id }`. On a bound or explicit board the selection stays private to the session and canvas. Stateless clients cannot set a private selection. Unbound calls without a path still change the visible selection.
+**Params** `{ id, canvasPath? }`. Use a dedicated session and an explicit board. On builds advertising `get_selection.visibleOnly`, selection is private even without a path and a stateless call fails. In earlier builds only bound or explicitly targeted selections are private; an unbound call without a path changes the visible selection. This tool does not enable Follow.
 
 ---
 

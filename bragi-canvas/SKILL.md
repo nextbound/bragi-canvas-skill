@@ -38,6 +38,9 @@ Plugin 1.44.0: Seedance 2.5 on BytePlus adds `resolution: "draft"` only when adv
 2. With a dedicated session, call `bind_canvas({ path })` on an open board. Wait for the response. Keep the returned MCP session ID across requests. Opening a board also binds it when a session exists.
 3. **Pass the top-level `canvasPath` on every canvas and task call when working in parallel**, especially if the host might reuse connections. Check `get_active_canvas_info({ canvasPath })` before writing. Only unbound calls without a path follow the foreground tab.
 4. If a board closes or the session expires, stop writes. Check the original target, reinitialize if needed and rebind. Never redirect work to the foreground board. See [shared canvas workflows](references/workflows.md#multi-canvas-mcp).
+5. If `get_selection` advertises `visibleOnly`, pass `visibleOnly: true` and `canvasPath` when the user means their own selection. Otherwise a session's private selection can take precedence. Never use unscoped `select_node` to point something out: older builds can replace the user's selection.
+
+In builds with **Invite an agent**, the prompt contains the configured localhost URL, not credentials or a canvas binding. Confirm the board before editing. Use a dedicated initialized session for attribution. Presence is local and automatic; the user decides whether to follow.
 
 ## Prerequisites
 
