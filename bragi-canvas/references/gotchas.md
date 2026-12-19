@@ -191,6 +191,8 @@ Use `list_open_canvases` for open boards and `list_canvases` for previously seen
 
 Wait for each open or bind to finish before dependent calls. Writes to one board run in sequence. A series of calls is not atomic. If another editor changes a node, re-read it before updating. Pass `expectedText` to guard a text edit and wait if the node is being edited. Keep the board open until results land.
 
+Inline reviews use the vault's local plugin data, not the media, canvas file or exported package. Live Obsidian renames move the review records; copies start empty. Rebind by exact path. Offline moves, path reuse and cross-device sync conflicts are not reconciled. A missing node is not a reason to match by coordinates, filename or caption. Deletion markers and retry receipts survive until the board is deleted. The temporary identity adapter groups stateless requests together and gives each initialized session its own public ID, which can change on reconnect. Do not count online clients as commenters or use names to infer permissions.
+
 ---
 
 ## 12. Output files land in `_bragi/assets`
