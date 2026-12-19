@@ -186,11 +186,11 @@ Use a unique `idempotencyKey` (1–256 nonblank characters, no secrets) per boar
 
 ### `create_thread`
 
-`{ anchor: { nodeId, u, v }, text, options?: [{ nodeId, label? }], idempotencyKey }`. Anchor to an existing frame or node; `u` and `v` are fractions from 0 to 1 measured from its top left. Text is 1–12,000 characters after trimming. Omit options for a comment. A question needs 2–4 distinct existing candidates. Each needs a caption or a nonempty fallback label (one line, up to 512 characters). Returns a thread immediately. No notification or waiting call is implied.
+`{ anchor, text, options?: [{ nodeId, label? }], idempotencyKey }`. Use `{ nodeId, u, v }` for a pin that moves with a frame or node; `u` and `v` are fractions from 0 to 1 measured from its top left. On builds whose schema also advertises `{ x, y }`, use that alternative for a fixed point in canvas world coordinates, not screen pixels. Do not mix both shapes. Text is 1–12,000 characters after trimming. Omit options for a comment. A question needs 2–4 distinct existing candidates. Each needs a caption or a nonempty fallback label (one line, up to 512 characters). Returns a thread immediately. No notification or waiting call is implied.
 
 ### `get_thread`
 
-`{ threadId }` returns `{ kind: "thread", threadId, revision, sequence, authorId, createdAt, updatedAt, anchor: { nodeId, u, v, missing }, messages, options, selectedOptionId, status }`, or `{ kind: "deleted", threadId, revision, sequence, updatedAt }`. Status is `comment`, `pending` or `reviewed`. Messages contain `authorId`, `name`, `createdAt`, `text` and optionally `choice: { optionId, nodeId, labelSnapshot }`. Options contain `id`, `nodeId`, `labelSnapshot`, current `label` and `missing`. Join `selectedOptionId` to `options[].id`, never to labels or positions. A new caption can change the display label but not the recorded choice. Check `missing` again before using a target.
+`{ threadId }` returns `{ kind: "thread", threadId, revision, sequence, authorId, createdAt, updatedAt, anchor, messages, options, selectedOptionId, status }`, or `{ kind: "deleted", threadId, revision, sequence, updatedAt }`. The anchor is `{ nodeId, u, v, missing }` or `{ x, y, missing: false }`. Fixed pins do not refer to a node. Status is `comment`, `pending` or `reviewed`. Messages contain `authorId`, `name`, `createdAt`, `text` and optionally `choice: { optionId, nodeId, labelSnapshot }`. Options contain `id`, `nodeId`, `labelSnapshot`, current `label` and `missing`. Join `selectedOptionId` to `options[].id`, never to labels or positions. A new caption can change the display label but not the recorded choice. Check `missing` again before using a target.
 
 ### `reply_thread`
 
