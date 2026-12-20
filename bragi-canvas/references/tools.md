@@ -49,7 +49,7 @@ Image result nodes may include `bragiGenerationProvider` (provider ID). Starting
 ### `update_node`
 **Params** `{ id, text?, expectedText?, x?, y?, width?, height?, color? }`
 Use `expectedText` to reject an edit based on stale text. A node being edited in Obsidian rejects updates and deletion.
-Geometry-only edits use Canvas `moveAndResize`. Text or color edits rebuild the node through `importData({ ...full, nodes })`; this avoids Obsidian Canvas live-state corruption that can happen when external MCP calls use UI-oriented `setText()` / `setData()` paths.
+In 1.70.2 and later, pass only the fields you want to change. For example, `update_node({ canvasPath, id, height: 480 })` keeps the current position and width. Positions and dimensions must be finite numbers. Zero and negative coordinates are supported. On older versions, use `update_nodes_batch` for partial moves and resizes, even for a single node.
 
 ### `delete_node`
 **Params** `{ id }`.
