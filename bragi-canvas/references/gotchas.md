@@ -2,6 +2,12 @@
 
 The things that will silently break if you don't know them.
 
+## Partial moves and resizes
+
+Before 1.70.2, passing only some of `x`, `y`, `width` and `height` to a geometry-only `update_node` call could make a canvas appear blank. If the version is unknown, use `update_nodes_batch({ canvasPath, updates: [{ id, height: 480 }] })`.
+
+If a canvas already appears blank, check the saved nodes and files before making more edits. When their positions and dimensions are valid and work is saved, reopen the affected canvas to rebuild its view. Avoid repeating a generation just because its result is out of sight.
+
 ## BreezeBlue reference-audio candidates
 
 - Require `breeze-tts-2-multilingual` in `list_models` before using this workflow. New catalog models remain disabled until explicitly enabled and connected.
