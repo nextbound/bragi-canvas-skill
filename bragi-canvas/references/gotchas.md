@@ -37,6 +37,8 @@ Only edges with `toEnd: "arrow"` *and no reverse arrow* count as upstream input.
 
 When calling `connect_nodes`, leave `toEnd` at its default (`"arrow"`) unless you explicitly want a decorative line.
 
+In 1.74.0 and later, the × on a media thumbnail disconnects one incoming arrow. The file and source node remain. A repeated connection keeps the thumbnail visible until the last arrow is removed. After removal or undo, read `get_upstream` again before generating. Numbered labels can change while the written prompt stays the same.
+
 ---
 
 ## 2. `generate` returns placeholder IDs, not results
