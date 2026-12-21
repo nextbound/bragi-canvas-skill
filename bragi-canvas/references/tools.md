@@ -17,6 +17,21 @@ Errors are thrown as plain strings. Most common:
 
 ---
 
+## Canvas notes
+
+Check `tools/list` for availability. All three tools require an open canvas and either a binding or an explicit `canvasPath`. They return `{ markdown: string, notesVersion: string | null }`. Treat each version as opaque and scoped to a single canvas. A cleared document keeps a new version. Only a never-written document has version `null`.
+
+Read the guidance before writing. When it contains non-whitespace text, include the current `notesVersion` as a top-level field alongside the arguments below for **all** canvas mutations, batches, selection changes, uploads, review writes and `generate`. Never put it inside `params`. Blank boards accept calls without this field. Any supplied version must match. On a conflict re-read, reconcile and retry only if still appropriate.
+
+### `get_canvas_notes`
+`{ canvasPath? }` reads the saved Markdown. Raw canvas JSON and review feeds exclude this document.
+
+### `set_canvas_notes`
+`{ canvasPath?, markdown, notesVersion }` replaces the document only if its version still matches. Pass `markdown: ""` to clear. An identical write preserves the current version.
+
+### `append_canvas_notes`
+`{ canvasPath?, markdown, notesVersion }` appends a nonempty string verbatim, including any line breaks you supply. After an uncertain response check the latest text before resubmitting.
+
 ## Canvas — read
 
 ### `list_nodes`
@@ -164,7 +179,7 @@ Throws if the node isn't an image or audio file node. Supported audio files incl
 No params. Returns `[{ path, basename, isActive }]` for open canvases. Compare full paths when names match.
 
 ### `bind_canvas`
-`{ path: string | null }` binds an open board to this initialized MCP session. Pass `null` to clear the binding. Returns `{ path, bound }`. Preserve the `Mcp-Session-Id` header. Session deletion, server restart and reconnecting with a new ID end the binding.
+`{ path: string | null }` binds an open board to this initialized MCP session. Pass `null` to clear the binding. Returns `{ path, bound, notes? }`. Existing notes contain `markdown` and `notesVersion`. Preserve the `Mcp-Session-Id` header. Session deletion, server restart and reconnecting with a new ID end the binding.
 
 ### `list_canvases`
 No params. Returns `.canvas` files Bragi has seen in this vault: `[{ path, basename }]`.
@@ -172,7 +187,7 @@ This is an indexed list, not a full vault enumeration. Open a specific canvas by
 
 ### `open_canvas`
 **Params** `{ path }`.
-Open or reuse a saved canvas in the background without a confirmation dialog. Returns `{ path, bound }`. With an initialized session it also binds that session. If `bound` is false, pass `canvasPath` on every subsequent call. Version 1.63.1 preserves the foreground tab even with automatic tab focus enabled. If Obsidian cannot create a background tab, open the board manually and use `bind_canvas`.
+Open or reuse a saved canvas in the background without a confirmation dialog. Returns `{ path, bound, notes? }`. Existing notes contain `markdown` and `notesVersion`. With an initialized session it also binds that session. If `bound` is false, pass `canvasPath` on every subsequent call. Version 1.63.1 preserves the foreground tab even with automatic tab focus enabled. If Obsidian cannot create a background tab, open the board manually and use `bind_canvas`.
 
 ---
 
