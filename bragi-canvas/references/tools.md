@@ -19,7 +19,7 @@ Errors are thrown as plain strings. Most common:
 
 ## Canvas notes
 
-Check `tools/list` for availability. All three tools require an open canvas and either a binding or an explicit `canvasPath`. They return `{ markdown: string, notesVersion: string | null }`. Treat each version as opaque and scoped to a single canvas. A cleared document keeps a new version. Only a never-written document has version `null`.
+Canvas notes require Bragi Canvas 1.71.0 or later. Check `tools/list` for availability. All three tools require an open canvas and either a binding or an explicit `canvasPath`. They return `{ markdown: string, notesVersion: string | null }`. Treat each version as opaque and scoped to a single canvas. A cleared document keeps a new version. Only a never-written document has version `null`.
 
 Read the guidance before writing. When it contains non-whitespace text, include the current `notesVersion` as a top-level field alongside the arguments below for **all** canvas mutations, batches, selection changes, uploads, review writes and `generate`. Never put it inside `params`. Blank boards accept calls without this field. Any supplied version must match. On a conflict re-read, reconcile and retry only if still appropriate.
 
