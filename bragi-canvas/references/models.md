@@ -78,6 +78,7 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 | Wand Vega 1.5 Lite (unreleased) | `wand-vega-video-1.5-lite` | TokenHub Singapore | text-to-video, first-frame, first-last-frame, reference-to-video | `duration` (Auto or 2–30s), `ratio` (no 21:9), `resolution` (720P default) |
 | Wand Vega 1.5 Pro (unreleased) | `wand-vega-video-1.5-pro` | TokenHub Singapore | text-to-video, first-frame, first-last-frame, reference-to-video | `duration` (Auto or 4–30s), `ratio`, `resolution` (720P default) |
 | Wand Vega 1.0 Max (unreleased) | `wand-vega-video-1.0-max` | TokenHub Singapore | text-to-video, reference-to-video (audio only) | `duration` (Auto or 4–15s), `ratio`, `resolution` (720P default) |
+| Kling 4.5 Preview (1.73.0+) | `kling-4.5-preview` | APIMart (`kling-v4.5-preview`) | text-to-video, first-frame, first-last-frame | `duration` (3–45s), `resolution` (480p/1080p), `aspect_ratio` (text only); always includes audio |
 | Kling 4.0 | `kling-4.0` | APIMart | text-to-video, first-frame, first-last-frame, keyframes, image-ref, video-ref, video-edit, video-extend | `duration` (3–30s), `resolution` (720p/1080p), `aspect_ratio`, `edit_duration` (source/3–30s), `audio_setting`; always stereo audio |
 | Kling 3.0 | `kling-3.0` | Kling / Pika / APIMart / fal.ai / TokenRouter / SVRouter | provider-dependent | `duration` (5/10s), `aspect_ratio`; Pika hides the quality selector; APIMart is Motion Control only |
 | Kling 3.0 Omni | `kling-3.0-omni` | Kling / APIMart | text-to-video, first-frame, first-last-frame, image-ref, video-ref, video-edit | `duration` (3–15s), `aspect_ratio`, `mode` (std/pro/4k), `multi_shot` (default true), mode-specific audio control |
@@ -285,6 +286,10 @@ The user has to configure at least one provider key and connect that provider to
 - ElevenLabs key → native TTS/Music/SFX and voice ref cloning (TTS returns binary mp3)
 - Legnext key → Midjourney V8.2 / niji 7
 
+
+### Kling 4.5 Preview (plugin 1.73.0)
+
+Enable the APIMart pairing explicitly, then confirm it in `list_models`. All modes need prompt text. Connect exactly one image for `first-frame`, or two in first-to-last order for `first-last-frame`. The output follows the first frame's ratio in both image modes; only the text mode accepts an aspect ratio. Reference video, reference audio, editing and extension are not available.
 
 ### Kling 4.0 (plugin 1.45.0)
 
