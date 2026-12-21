@@ -52,7 +52,7 @@ No params. All edges.
 ### `read_canvas`
 Raw JSON of the entire canvas. **Size-capped at 100KB** — if the canvas is larger you get `{ truncated: true, sizeBytes, nodeCount, edgeCount, hint }` instead. Use `list_nodes` / `list_edges` for large canvases.
 
-Image result nodes may include `bragiGenerationProvider` (provider ID). Starting with plugin 1.67.0, newly generated image nodes also record `bragiGenModelName` (display name), `bragiGenSentAt` and `bragiGenReceivedAt` (Unix milliseconds per result), and `bragiGenVersion` (plugin version at submission). These optional fields travel with the canvas and are omitted from the compact `list_nodes` and `get_node` responses. Only subtract timestamps from the same result, and only when both are valid and ordered. Never infer missing values from the source node, file dates, asset IDs or current settings.
+Generated text, image, audio and video nodes may include `bragiGenerationProvider` (provider ID). New results (images since 1.67.0, video, audio and text since 1.75.0) also record `bragiGenModelName` (display name), `bragiGenSentAt` and `bragiGenReceivedAt` (Unix milliseconds per result), and `bragiGenVersion` (plugin version at submission). Split text and audio candidates from one response share its timing. Queued tasks keep the original submission time and version across restarts. Ignore placeholders marked `bragiGenerating` or `bragiGenerationFailed`. These optional fields travel with the canvas and are omitted from the compact `list_nodes` and `get_node` responses. Only subtract timestamps from the same result, and only when both are valid and ordered. Never infer missing values from the source node, file dates, asset IDs or current settings.
 
 ---
 
