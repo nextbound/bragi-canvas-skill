@@ -2,6 +2,12 @@
 
 The things that will silently break if you don't know them.
 
+## Canvas notes changed
+
+A stale or missing version can block a write even on a shared connection. Call `get_canvas_notes` for the exact target, apply the new guidance and pass its current version. Never clear notes to bypass this check. After a timeout, check whether an append already landed. Keep user directions and access limits in force.
+
+Notes live in vault plugin data. Copies and exports omit them. Renames while Bragi is running move them. Offline moves and cross-device conflicts need manual reconciliation.
+
 ## Partial moves and resizes
 
 Before 1.70.2, passing only some of `x`, `y`, `width` and `height` to a geometry-only `update_node` call could make a canvas appear blank. If the version is unknown, use `update_nodes_batch({ canvasPath, updates: [{ id, height: 480 }] })`.

@@ -4,18 +4,36 @@ Concrete multi-step flows you can execute end-to-end via MCP tools. Each assumes
 
 ---
 
+## Canvas notes and handoffs
+
+For builds advertising `get_canvas_notes`, apply this step to every recipe. Review the Markdown and pass `notesVersion` at the top level on each write. Examples elsewhere omit this field for blank boards and older builds.
+
+```js
+const canvasPath = "Projects/A.canvas"
+const notes = await get_canvas_notes({ canvasPath })
+// After reading the layout rules and confirming the requested change
+await update_node({ canvasPath, notesVersion: notes.notesVersion, id: "shot-2", x: 480 })
+// Record a decision the user asked to share
+const saved = await append_canvas_notes({
+  canvasPath, notesVersion: notes.notesVersion,
+  markdown: "\n\n## Next shot\nKeep the waterfront framing."
+})
+```
+
+Use `saved.notesVersion` for the next edit. A replacement agent should bind the same canvas and read the returned notes. On conflict, check the latest decisions and merge only the intended change.
+
 ## Multi Canvas MCP
 
 For two projects, give each agent an exact path. Both agents can also use the same path and work on different nodes. Choose separate positions for new nodes.
 
 ```js
 // Agent A with its own session
-bind_canvas({ path: "Projects/A.canvas" })
-create_text_node({ canvasPath: "Projects/A.canvas", text: "Wide shot", x: 0, y: 0 })
+const a = await bind_canvas({ path: "Projects/A.canvas" })
+create_text_node({ notesVersion: a.notes?.notesVersion, canvasPath: "Projects/A.canvas", text: "Wide shot", x: 0, y: 0 })
 
 // Agent B using a shared or stateless connection
-open_canvas({ path: "Projects/B.canvas" })
-create_text_node({ canvasPath: "Projects/B.canvas", text: "Close-up", x: 500, y: 0 })
+const b = await open_canvas({ path: "Projects/B.canvas" })
+create_text_node({ notesVersion: b.notes?.notesVersion, canvasPath: "Projects/B.canvas", text: "Close-up", x: 500, y: 0 })
 ```
 
 Wait for each response before the next dependent step. Use the returned node ID and the same `canvasPath` for connections, `get_upstream`, `generate` and result checks. For a shared text node, read it and pass `expectedText` with the new text. If the check fails, reconcile the changes first.

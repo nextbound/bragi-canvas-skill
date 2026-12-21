@@ -187,7 +187,7 @@ After setup, refresh MCP servers and skills, then verify the Bragi Canvas tools 
 
 ## Multi Canvas MCP
 
-Give each agent its own target path. Agents can share one board or use different ones without switching your tab. Use `list_open_canvases` and `bind_canvas` with dedicated sessions. Pass `canvasPath` on each call when sessions may be shared. See the [tool reference](bragi-canvas/references/tools.md).
+Give each agent its own target path. Agents can share one board or use different ones without switching your tab. Use `list_open_canvases` and `bind_canvas` with dedicated sessions. Pass `canvasPath` on each call when sessions may be shared. If the server advertises `get_canvas_notes`, agents should read the target's shared Markdown before editing and pass its current `notesVersion` on each write. See the [tool reference](bragi-canvas/references/tools.md).
 
 ## Smoke Test
 
