@@ -316,7 +316,7 @@ In the unreleased TokenHub candidate, use the exact Wand Vega `modelId` from `li
 
 **How to track completion:**
 - For synchronous images, text and synchronous `audio`: call `get_node(placeholderId)` after a short delay. A file/text node = success. A red node with error text = failure.
-- For APIMart Midjourney images (1.76.1+), `video` and async `audio` such as Mureka or Sonilo Music: call `list_pending_tasks` or `get_task_status(taskId)` after the provider has submitted the task. When the task disappears, inspect the placeholder as above.
+- For APIMart image tasks (1.76.2+, Midjourney 1.76.1+), `video` and async `audio` such as Mureka or Sonilo Music: call `list_pending_tasks` or `get_task_status(taskId)` after the provider has submitted the task. When the task disappears, inspect the placeholder as above.
 
 ### `list_pending_tasks`
 `{ canvasPath? }` filters retained async image, audio and video tasks by explicit or bound path, including closed canvases. Without either, returns all retained tasks.
@@ -326,7 +326,7 @@ In the unreleased TokenHub candidate, use the exact Wand Vega `modelId` from `li
    state: "waiting-canvas" | "polling" | "downloading" | "retrying" | "needs-attention" | "ready-to-apply",
    nextRetryAt?, lastError?, retryCount?, checkDeadlineAt? }, ...]
 ```
-`nextRetryAt` and `checkDeadlineAt` are Unix timestamps in milliseconds; `lastError` is a short diagnostic. `retryCount` counts consecutive failed checks and resets after a successful pending response or manual resume. Automatic checking pauses after five retries or a provider checking window (10 minutes for APIMart Midjourney, 15 by default). `downloading` is reported when the provider exposes that phase (including APIMart Midjourney and SVRouter video). A waiting or attention state does not authorize a new generation request. Open the source canvas and use **Resume checking** after fixing the issue. Empty means no retained tasks within the requested scope.
+`nextRetryAt` and `checkDeadlineAt` are Unix timestamps in milliseconds; `lastError` is a short diagnostic. `retryCount` counts consecutive failed checks and resets after a successful pending response or manual resume. Automatic checking pauses after five retries or a provider checking window (10 minutes for APIMart images, usually 15 for video and audio). `downloading` is reported when the provider exposes that phase (including APIMart image tasks and SVRouter video). A waiting or attention state does not authorize a new generation request. Open the source canvas and use **Resume checking** after fixing the issue. Empty means no retained tasks within the requested scope.
 
 ### `get_task_status`
 **Params** `{ taskId, canvasPath? }`. A task outside the explicit or bound path returns `not_found`.
@@ -341,11 +341,11 @@ In the unreleased TokenHub candidate, use the exact Wand Vega `modelId` from `li
 
 Plugin 1.45.0 accepts an empty target prompt for Kling 4.0 `first-frame` and `first-last-frame`; connect the required image count. Connected text/Markdown prompts are merged before generation, so a separate text node can carry a `[Keyframes]` block while the target stays empty. Use `mode: "keyframes"` explicitly and follow the notation in [workflows](workflows.md#kling-40-ordered-keyframes-plugin-1450). `get_upstream.images` supplies image numbering; block line order supplies temporal order. The `generate` result and existing task-tracking tools are unchanged. Invalid keyframes or changed saved image bindings are rejected before generation starts.
 
-### APIMart Muse Image (unreleased)
+### APIMart Muse Image (1.54.0+)
 
 When `list_models` advertises `muse-image-ext`, use `generate` with `text-to-image` or omit mode. Put a nonempty prompt on the source or in connected text or Markdown nodes. Connect zero to nine image nodes with a combined original size of at most 11 MiB. Use `get_upstream.images` to check the order and pass only the advertised `aspectRatio` parameter if needed.
 
-Bragi polls the APIMart task in the background. Check the canvas for the connected WebP file node after the placeholder is replaced, or inspect the placeholder if it reports an error. If the error includes an APIMart task ID, retain it for troubleshooting and avoid starting a duplicate generation.
+From 1.76.2, track the saved image task with `list_pending_tasks` and use **Resume checking** if paused. Check the canvas for the connected WebP file node after the placeholder is replaced, or inspect the placeholder if it reports an error. If the error includes an APIMart task ID, retain it for troubleshooting and avoid starting a duplicate generation.
 
 ### APIMart Muse Video and Kling 4.0 long image
 

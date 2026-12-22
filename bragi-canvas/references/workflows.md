@@ -471,9 +471,9 @@ One RPC instead of 30.
 
 ## Recover an interrupted generation
 
-1. Call `list_pending_tasks` and locate the existing provider/task pair.
+1. Call `list_pending_tasks` and locate the existing provider/task pair. This includes all asynchronous APIMart images from 1.76.2. For a direct response, follow the prompt edges and inspect the saved file.
 2. For `waiting-canvas`, open its `canvasPath`. For `retrying`, wait until `nextRetryAt`; for `downloading`, wait for the output. Five failed automatic retries or expiry of `checkDeadlineAt` pauses checks.
-3. For `needs-attention`, inspect `lastError`, address the reported connection/storage issue if needed, and use **Resume checking** on the node in Obsidian. This stops the paused presentation and opens a fresh checking window (10 minutes for APIMart Midjourney, 15 by default) for the existing task. Do not treat the outer MCP `status: "pending"` as evidence that checking is still running.
+3. For `needs-attention`, inspect `lastError`, address the reported connection/storage issue if needed, and use **Resume checking** on the node in Obsidian. This stops the paused presentation and opens a fresh checking window (10 minutes for APIMart images, usually 15 for video and audio) for the existing task. Do not treat the outer MCP `status: "pending"` as evidence that checking is still running.
 4. For `ready-to-apply`, reopen the source canvas so Bragi can finish saving the downloaded result.
 5. Recheck the placeholder or saved output. Do not submit a new generation as a retry.
 
