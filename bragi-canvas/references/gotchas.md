@@ -45,8 +45,8 @@ In 1.74.0 and later, the × on a media thumbnail disconnects one incoming arrow.
 
 `generate` resolves immediately after creating the placeholder node(s). The real provider call runs in the background. You get `placeholderIds` back — use them to track what you just started.
 
-- Types without an exposed task ID (image, text, and most audio): re-read the placeholder with `get_node(placeholderId)` after a short wait. When its type/content changes it's done. Red color + error text = failure. SV NewAPI image routes can poll the gateway internally for up to 10 minutes; they still do not appear in `list_pending_tasks`, so check the placeholder at measured intervals.
-- Async types (video and providers such as Mureka or Sonilo Music): use `list_pending_tasks` and `get_task_status(taskId)` after submission. When the task disappears from the queue, check the placeholder. These tasks persist across plugin restarts and reopen with the matching canvas. Sonilo `video-to-music` requires exactly one upstream video and sends it through Bragi Relay; `music` uses text alone.
+- Types without an exposed task ID (direct images, text, and most audio): re-read the placeholder with `get_node(placeholderId)` after a short wait. When its type/content changes it's done. Red color + error text = failure. SV NewAPI image routes can poll the gateway internally for up to 10 minutes; they still do not appear in `list_pending_tasks`, so check the placeholder at measured intervals.
+- Async types (APIMart images with a task ID, video and providers such as Mureka or Sonilo Music): use `list_pending_tasks` and `get_task_status(taskId)` after submission. When the task disappears from the queue, check the placeholder. These tasks persist across plugin restarts and reopen with the matching canvas. Sonilo `video-to-music` requires exactly one upstream video and sends it through Bragi Relay; `music` uses text alone.
 
 SVRouter failures preserve the gateway's JSON error strings or plain-text response body. For failed `sv-seedance-2.5` task polls, and `sv-seedance-2.6` polls in plugin 1.72.0 and later, the placeholder error includes `error.code — error.message` when both are present, including any request ID in the message. Read and report those details when diagnosing a failed task; other video models keep their existing message-only presentation.
 
@@ -166,6 +166,10 @@ With xAI active, `grok-video` is aggregated: Grok Imagine Video 1.5 handles text
 
 For `minimax-h3`, `first-frame` requires exactly one ordered image and `first-last-frame` requires exactly two. Neither mode may include reference video or audio. Use `image-ref` for images with optional audio, or `video-ref` for video with optional image/audio references. Pika also accepts audio-only input through `video-ref`; APIMart rejects audio-only input. Every MiniMax-H3 prompt is required. APIMart caps prompts at 7000 characters.
 
+## APIMart image recovery
+
+From 1.76.2 every APIMart image request that returns a task ID uses the saved queue. The ten-minute window starts at acceptance. An immediate image skips the queue. For a legacy Muse Image 300-second timeout with a task ID, right-click the failed node and choose **Resume checking**. If an old error has no task ID, check the APIMart task log before considering another paid request.
+
 ## APIMart Midjourney results and parameters
 
 Select a version from the active provider's `list_models` entry. Niji 8 requires APIMart. When an older canvas selection points at a version not offered by the active provider, the generator displays that provider's default version. An explicit unsupported MCP version returns an error before submission.
@@ -250,7 +254,7 @@ Plugin 1.40.2 and later collapses whitespace and clips only that outgoing previe
 
 ## Task recovery and shared assets
 
-Transient network errors and HTTP 408, 429, or 5xx retry status/download checks after 5, 10, 20, 40, then 60 seconds, respecting a longer valid Retry-After. Five unsuccessful automatic retries pause checking. A successful pending response resets the consecutive error count, but not the checking window (10 minutes for APIMart Midjourney, 15 by default). The window starts when a task is accepted or manually resumed and persists across restarts; elapsed time while its canvas is closed still counts. Expiry pauses even an in-flight check. A late successful result can still be saved and applied.
+Transient network errors and HTTP 408, 429, or 5xx retry status/download checks after 5, 10, 20, 40, then 60 seconds, respecting a longer valid Retry-After. Five unsuccessful automatic retries pause checking. A successful pending response resets the consecutive error count, but not the checking window (10 minutes for APIMart images, usually 15 for video and audio). The window starts when a task is accepted or manually resumed and persists across restarts; elapsed time while its canvas is closed still counts. Expiry pauses even an in-flight check. A late successful result can still be saved and applied.
 
 Retry countdowns and paused tasks stop the generating animation. Paused tasks show a large pause icon. Open **Checking details** using the information button in the top toolbar or the exclamation-mark button beside the bottom model pill to read the reason. Failed placeholders offer **Error details** in both locations. The circular arrow after the details button has the tooltip **Resume checking**; the placeholder menu and command palette also offer resume. Credentials, unknown responses and local storage errors pause immediately. Resume opens a fresh checking window for the same task ID and never resubmits generation. Do not call `generate` to recover it. `status: "pending"` in MCP means retained, not necessarily actively checking; inspect `state` and `lastError`.
 

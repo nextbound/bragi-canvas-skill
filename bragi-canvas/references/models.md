@@ -299,6 +299,10 @@ First-frame and first-last-frame use exactly one or two images and allow an empt
 
 Editing requires one source video of at least three seconds, may add ten reference images, and defaults to the source duration and ratio with original audio. Set `edit_duration` to a whole number from 3 through 30 to override source length. Source videos longer than 30 seconds are trimmed upstream. Extension requires one source video and permits one target ending image; its `duration` is the added segment and the result includes the original clip. Extension inherits framing and audio handling. `audio_setting` applies to editing and video references: `default`, `origin`, or `auto`. All outputs include stereo audio; muting generation is unsupported.
 
+## APIMart image tasks
+
+From 1.76.2, Nano Banana Pro and 2, GPT Image 2, Official, 2.5 and 2.6, Kling 4.0 long image and Muse Image support the same saved task recovery as Midjourney. When APIMart returns a task ID, use **Resume checking** after a ten-minute pause. Immediate image responses skip the queue.
+
 ## APIMart Muse Image (1.54.0+)
 
 Use `muse-image-ext` when `list_models` advertises it. A nonempty prompt is required. Connect up to nine image nodes in canvas order with at most 11 MiB of original image data combined. Video, audio, PDF, and other file references are rejected.
