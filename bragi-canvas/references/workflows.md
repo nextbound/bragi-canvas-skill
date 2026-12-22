@@ -302,7 +302,7 @@ For voice reference cloning in the Obsidian UI, connect an upstream audio file t
 
 1. Enable Midjourney with APIMart selected. Check its `version` options in `list_models`.
 2. Connect the style image to the prompt with an incoming arrow. Call `generate` with `modelId: "midjourney"`, `mode: "text-to-image"`, and `params: { version: "v8.2", reference_kind: "style" }`.
-3. Follow the outgoing edges once the placeholder clears to find each image candidate.
+3. In 1.76.1 or later, track the image task with `list_pending_tasks`. If checking pauses after ten minutes, use **Resume checking** on the existing node. Follow the outgoing edges once the placeholder clears to find each image candidate.
 
 ## Seed Audio 1.5 on BytePlus or SVRouter
 
@@ -473,7 +473,7 @@ One RPC instead of 30.
 
 1. Call `list_pending_tasks` and locate the existing provider/task pair.
 2. For `waiting-canvas`, open its `canvasPath`. For `retrying`, wait until `nextRetryAt`; for `downloading`, wait for the output. Five failed automatic retries or expiry of `checkDeadlineAt` pauses checks.
-3. For `needs-attention`, inspect `lastError`, address the reported connection/storage issue if needed, and use **Resume checking** on the node in Obsidian. This stops the paused presentation and opens a fresh 15-minute checking window for the existing task. Do not treat the outer MCP `status: "pending"` as evidence that checking is still running.
+3. For `needs-attention`, inspect `lastError`, address the reported connection/storage issue if needed, and use **Resume checking** on the node in Obsidian. This stops the paused presentation and opens a fresh checking window (10 minutes for APIMart Midjourney, 15 by default) for the existing task. Do not treat the outer MCP `status: "pending"` as evidence that checking is still running.
 4. For `ready-to-apply`, reopen the source canvas so Bragi can finish saving the downloaded result.
 5. Recheck the placeholder or saved output. Do not submit a new generation as a retry.
 

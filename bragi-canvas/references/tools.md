@@ -315,23 +315,23 @@ In the unreleased TokenHub candidate, use the exact Wand Vega `modelId` from `li
 ```
 
 **How to track completion:**
-- For `image`/`text` and synchronous `audio`: call `get_node(placeholderId)` after a short delay. A file/text node = success. A red node with error text = failure.
-- For `video` and async `audio` such as Mureka or Sonilo Music: call `list_pending_tasks` or `get_task_status(taskId)` after the provider has submitted the task. When the task disappears, inspect the placeholder as above.
+- For synchronous images, text and synchronous `audio`: call `get_node(placeholderId)` after a short delay. A file/text node = success. A red node with error text = failure.
+- For APIMart Midjourney images (1.76.1+), `video` and async `audio` such as Mureka or Sonilo Music: call `list_pending_tasks` or `get_task_status(taskId)` after the provider has submitted the task. When the task disappears, inspect the placeholder as above.
 
 ### `list_pending_tasks`
-`{ canvasPath? }` filters retained async audio and video tasks by explicit or bound path, including closed canvases. Without either, returns all retained tasks.
+`{ canvasPath? }` filters retained async image, audio and video tasks by explicit or bound path, including closed canvases. Without either, returns all retained tasks.
 ```
-[{ taskId, modelName, providerName, outputType: "audio" | "video", sourceNodeId,
+[{ taskId, modelName, providerName, outputType: "image" | "audio" | "video", sourceNodeId,
    placeholderNodeId, canvasPath, elapsedMs,
    state: "waiting-canvas" | "polling" | "downloading" | "retrying" | "needs-attention" | "ready-to-apply",
    nextRetryAt?, lastError?, retryCount?, checkDeadlineAt? }, ...]
 ```
-`nextRetryAt` and `checkDeadlineAt` are Unix timestamps in milliseconds; `lastError` is a short diagnostic. `retryCount` counts consecutive failed checks and resets after a successful pending response or manual resume. Automatic checking pauses after five retries or a 15-minute checking window. `downloading` is reported when the provider exposes that phase (currently SVRouter video). A waiting or attention state does not authorize a new generation request. Open the source canvas and use **Resume checking** after fixing the issue. Empty means no retained tasks within the requested scope.
+`nextRetryAt` and `checkDeadlineAt` are Unix timestamps in milliseconds; `lastError` is a short diagnostic. `retryCount` counts consecutive failed checks and resets after a successful pending response or manual resume. Automatic checking pauses after five retries or a provider checking window (10 minutes for APIMart Midjourney, 15 by default). `downloading` is reported when the provider exposes that phase (including APIMart Midjourney and SVRouter video). A waiting or attention state does not authorize a new generation request. Open the source canvas and use **Resume checking** after fixing the issue. Empty means no retained tasks within the requested scope.
 
 ### `get_task_status`
 **Params** `{ taskId, canvasPath? }`. A task outside the explicit or bound path returns `not_found`.
 **Returns**
-- `{ status: "pending", taskId, modelName, providerName, outputType: "audio" | "video", ..., elapsedMs, state, nextRetryAt?, lastError?, retryCount?, checkDeadlineAt? }` — retained; inspect `state` to distinguish active, retrying and paused checks. State and timing fields have the same meaning as `list_pending_tasks`.
+- `{ status: "pending", taskId, modelName, providerName, outputType: "image" | "audio" | "video", ..., elapsedMs, state, nextRetryAt?, lastError?, retryCount?, checkDeadlineAt? }` — retained; inspect `state` to distinguish active, retrying and paused checks. State and timing fields have the same meaning as `list_pending_tasks`.
 - `{ status: "not_found", taskId }` — completed, failed, or never existed. Inspect `placeholderNodeId` on the canvas to see the actual outcome.
 
 **Note:** Tasks leave the queue after a result is saved and applied, or after an explicit remote failure/cancellation. Network, credential, and local-write errors retain the original task. "not_found" isn't an error — it's the signal that the placeholder is now the authoritative source of truth.
