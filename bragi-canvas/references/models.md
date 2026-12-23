@@ -24,8 +24,8 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | Luma Uni-1 | `luma-uni-1` | Luma | text-to-image, image-ref-to-image | `aspectRatio` (5) |
 | FLUX.2 Klein 9B | `flux-2-klein-9b` | BFL / Runpod / fal.ai | text-to-image, image-ref-to-image | `aspectRatio` (9), `targetLongEdge` (1K/2K/3K; Runpod/fal max 2K) |
 | Seedream 5.5 | `seedream-5.5` | BytePlus / SVRouter | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
-| Seedream 5.0 Pro | `seedream-5.0-pro` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K), `optimizeMode` (Standard/Fast) |
-| Seedream 5.0 Flash | `seedream-5.0-flash` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K) |
+| Seedream 5.0 Pro | `seedream-5.0-pro` | Volcengine / BytePlus / SVRouter (after 1.76.2) | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K), `optimizeMode` (Standard/Fast) |
+| Seedream 5.0 Flash | `seedream-5.0-flash` | Volcengine / BytePlus / SVRouter (after 1.76.2) | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K) |
 | Seedream 5.0 | `seedream-5.0` | Volcengine | text-to-image | `aspectRatio` (8), `resolution` (2K/3K) |
 | Seedream 5.0 Lite | `seedream-5.0-lite` | Volcengine / BytePlus / SVRouter | text-to-image | `aspectRatio` (8), `resolution` (2K/3K/4K) |
 | Seedream 4.5 | `seedream-4.5` | Volcengine / TokenRouter | text-to-image | `aspectRatio` (8), `resolution` (2K/4K) |
@@ -47,7 +47,7 @@ tasks and returns public result URLs, which Bragi downloads without gateway auth
 
 Seedream 5.5 uses `dola-seedream-5-5-261028`. It returns one image from text and up to 10 ordered upstream images. Use PNG (the default) with `background: "transparent"`. UHD uses explicit dimensions up to 8,294,400 pixels, including 3840 × 2160 for 16:9. Through SVRouter (`sv-seedream-5.5`, plugin 1.52.0+) the same sizes, `background`, and `output_format` apply; select SVRouter explicitly in settings.
 
-Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs. Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all Seedream models. Pro and Flash cap output at 2K and default to JPEG. Only Pro takes `optimizeMode: "fast"`.
+Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs. Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all Seedream models. Pro and Flash cap output at 2K and default to JPEG. Only Pro takes `optimizeMode: "fast"`. In plugin releases after 1.76.2, SVRouter (`sv-seedream-5.0-pro`, `sv-seedream-5.0-flash`) offers the same sizes and Pro speed choice; select SVRouter explicitly in settings and confirm it with `list_models`.
 
 Choose a version next to **Midjourney** in the generator, or use `params.version` with MCP. On Legnext, V8.2 Standard omits `--hd`. V8.2 HD appends `--hd` and is billed by Legnext at 1.5x the Standard rate. Explicit prompt flags take precedence over catalog parameters on Legnext.
 
