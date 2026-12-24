@@ -2,6 +2,18 @@
 
 The things that will silently break if you don't know them.
 
+## Canvas notes changed
+
+A stale or missing version can block a write even on a shared connection. Call `get_canvas_notes` for the exact target, apply the new guidance and pass its current version. Never clear notes to bypass this check. After a timeout, check whether an append already landed. Keep user directions and access limits in force.
+
+Notes live in vault plugin data. Copies and exports omit them. Renames while Bragi is running move them. Offline moves and cross-device conflicts need manual reconciliation.
+
+## Partial moves and resizes
+
+Before 1.70.2, passing only some of `x`, `y`, `width` and `height` to a geometry-only `update_node` call could make a canvas appear blank. If the version is unknown, use `update_nodes_batch({ canvasPath, updates: [{ id, height: 480 }] })`.
+
+If a canvas already appears blank, check the saved nodes and files before making more edits. When their positions and dimensions are valid and work is saved, reopen the affected canvas to rebuild its view. Avoid repeating a generation just because its result is out of sight.
+
 ## BreezeBlue reference-audio candidates
 
 - Require `breeze-tts-2-multilingual` in `list_models` before using this workflow. New catalog models remain disabled until explicitly enabled and connected.
@@ -25,16 +37,18 @@ Only edges with `toEnd: "arrow"` *and no reverse arrow* count as upstream input.
 
 When calling `connect_nodes`, leave `toEnd` at its default (`"arrow"`) unless you explicitly want a decorative line.
 
+In 1.74.0 and later, the × on a media thumbnail disconnects one incoming arrow. The file and source node remain. A repeated connection keeps the thumbnail visible until the last arrow is removed. After removal or undo, read `get_upstream` again before generating. Numbered labels can change while the written prompt stays the same.
+
 ---
 
 ## 2. `generate` returns placeholder IDs, not results
 
 `generate` resolves immediately after creating the placeholder node(s). The real provider call runs in the background. You get `placeholderIds` back — use them to track what you just started.
 
-- Types without an exposed task ID (image, text, and most audio): re-read the placeholder with `get_node(placeholderId)` after a short wait. When its type/content changes it's done. Red color + error text = failure. SV NewAPI image routes can poll the gateway internally for up to 10 minutes; they still do not appear in `list_pending_tasks`, so check the placeholder at measured intervals.
-- Async types (video and providers such as Mureka or Sonilo Music): use `list_pending_tasks` and `get_task_status(taskId)` after submission. When the task disappears from the queue, check the placeholder. These tasks persist across plugin restarts and reopen with the matching canvas. Sonilo `video-to-music` requires exactly one upstream video and sends it through Bragi Relay; `music` uses text alone.
+- Types without an exposed task ID (direct images, text, and most audio): re-read the placeholder with `get_node(placeholderId)` after a short wait. When its type/content changes it's done. Red color + error text = failure. SV NewAPI image routes can poll the gateway internally for up to 10 minutes; they still do not appear in `list_pending_tasks`, so check the placeholder at measured intervals.
+- Async types (APIMart images with a task ID, video and providers such as Mureka or Sonilo Music): use `list_pending_tasks` and `get_task_status(taskId)` after submission. When the task disappears from the queue, check the placeholder. These tasks persist across plugin restarts and reopen with the matching canvas. Sonilo `video-to-music` requires exactly one upstream video and sends it through Bragi Relay; `music` uses text alone.
 
-SVRouter failures preserve the gateway's JSON error strings or plain-text response body. For failed `sv-seedance-2.5` task polls, the placeholder error includes `error.code — error.message` when both are present, including any request ID in the message. Read and report those details when diagnosing a failed task; other video models keep their existing message-only presentation.
+SVRouter failures preserve the gateway's JSON error strings or plain-text response body. For failed `sv-seedance-2.5` task polls, and `sv-seedance-2.6` polls in plugin 1.72.0 and later, the placeholder error includes `error.code — error.message` when both are present, including any request ID in the message. Read and report those details when diagnosing a failed task; other video models keep their existing message-only presentation.
 
 Tasks are removed from the queue the moment they finish. `get_task_status` returning `"not_found"` is not an error — it means "the queue no longer tracks this, look at the placeholder node."
 
@@ -67,13 +81,15 @@ The model will receive both concatenated.
 
 ---
 
-## 5. Reference ordering is drag-sortable — but deterministic from MCP
+## 5. Check reference order before using numbered labels
 
-When multiple upstream images feed one node, the order Bragi uses is stored on the downstream node as `bragiImageOrder` (similarly `bragiTextOrder`, `bragiAudioOrder`). If you haven't set it, order falls back to edge creation order.
+Connect sources in the intended order. Bragi restores the order saved by dragging the media row, including image and audio positions from older canvases. Reorder the row in Canvas. MCP has no direct sort command.
 
-To inspect ordering from MCP, call `get_upstream(id)`. The `images` array is ordered and `textRefs` shows ordered text / `.md` refs. `audios` also follows the visible drag order, with duplicate files removed, matching generation. Recheck this array after reordering before using numbered audio references. The `prompts` array is only a raw edge-parser view; `.md` refs may appear as `__md__:<path>`, and final generation resolves ordered text / `.md` refs internally.
+In 1.68.0, `get_upstream.mediaRefs` shows one entry per file. For example, a video between two images gives `@img1`, `@vid1`, `@img2`. A change within one type can reassign its labels. Check the prompt after a move. The plugin keeps the original wording and expands explicit labels in the submitted copy. An out-of-range label can stop a run before submission.
 
-To *control* order from MCP, create the edges in the desired order, or use `read_canvas` to inspect/set the order array directly (then `update_node` — but note `update_node` only exposes standard fields; custom order fields require a raw canvas write, which the MCP doesn't expose cleanly).
+Natural language works without labels. Prefer names and types over global positions such as “the second one” because providers can group files by type. Model support varies. Keep literal speech scripts and model-specific syntax such as Kling keyframe blocks intact.
+
+Read `textRefs` for the separate text and Markdown order. The raw `prompts` list may show `__md__:<path>`. Generation resolves the full connected text in order before adding the local prompt.
 
 ---
 
@@ -150,11 +166,15 @@ With xAI active, `grok-video` is aggregated: Grok Imagine Video 1.5 handles text
 
 For `minimax-h3`, `first-frame` requires exactly one ordered image and `first-last-frame` requires exactly two. Neither mode may include reference video or audio. Use `image-ref` for images with optional audio, or `video-ref` for video with optional image/audio references. Pika also accepts audio-only input through `video-ref`; APIMart rejects audio-only input. Every MiniMax-H3 prompt is required. APIMart caps prompts at 7000 characters.
 
+## APIMart image recovery
+
+From 1.76.2 every APIMart image request that returns a task ID uses the saved queue. The ten-minute window starts at acceptance. An immediate image skips the queue. For a legacy Muse Image 300-second timeout with a task ID, right-click the failed node and choose **Resume checking**. If an old error has no task ID, check the APIMart task log before considering another paid request.
+
 ## APIMart Midjourney results and parameters
 
 Select a version from the active provider's `list_models` entry. Niji 8 requires APIMart. When an older canvas selection points at a version not offered by the active provider, the generator displays that provider's default version. An explicit unsupported MCP version returns an error before submission.
 
-APIMart structured fields take precedence over matching prompt flags. Use the Bragi count control for multiple requests. Each Imagine request can return several image candidates. There is no persistent image task in `list_pending_tasks`. If checking or downloading fails, use the APIMart task ID in the error to check the existing job before submitting another request. APIMart's hosted result links are available for 72 hours.
+APIMart structured fields take precedence over matching prompt flags. Use the Bragi count control for multiple requests. Each Imagine request can return several image candidates. From 1.76.1 the accepted task appears in `list_pending_tasks` with `outputType: "image"`. Checks pause after ten minutes. Reopen the original canvas and use **Resume checking**. For a 600-second timeout saved by an older version, right-click that failed node and choose **Resume checking**. If checking or downloading fails, use the APIMart task ID in the error to check the existing job before submitting another request. APIMart's hosted result links are available for 72 hours.
 
 ## BytePlus Seedream 5.5 and Seed Audio 1.5
 
@@ -172,6 +192,9 @@ Through SVRouter (plugin 1.52.0+), Seed Audio 1.5 runs as a gateway task that th
 
 MAGI-2 reads the target and connected text nodes. Text-to-video requires a prompt and no media. In builds with frame and reference modes, frame generation uses the visible order of the connected images. Reference-to-video accepts up to 10 images, 5 MP4/MOV videos, and 5 WAV/MP3 audio clips, including audio alone. Higgsfield requires each video or audio clip to run 2–30 seconds, with 30 seconds total per modality. Bragi relays local files to temporary HTTPS URLs. PDF references are unsupported. Higgsfield runs one MAGI-2 generation at a time per account by default, so an accepted request may wait in the provider queue. Bragi checks a MAGI-2 task for up to 45 minutes per checking window. If checking pauses, **Resume checking** starts a new 45-minute window for the saved task.
 
+When the active provider is Sand AI, MAGI-2 supports only text-to-video and general image-reference video. Both require prompt text. Connect one to ten images as general references, not first or last frames; video, audio and PDF reference files are not supported on this route. Resume checks on the existing task rather than submitting again.
+
+
 ---
 
 ## 10. `batchCount` caps at 4
@@ -180,13 +203,13 @@ MAGI-2 reads the target and connected text nodes. Text-to-video requires a promp
 
 ---
 
-## 11. Switching canvases requires user confirmation
+## 11. Target the intended canvas
 
-Canvas-mutating and reading tools always target the currently active canvas leaf. You can inspect Bragi-known canvases with `list_canvases` and switch with `open_canvas({ path })` — but `open_canvas` pops a modal asking the user to confirm. If they dismiss it you get `cancelled by user`.
+Use `list_open_canvases` for open boards and `list_canvases` for previously seen paths. With plugin 1.63.1 or later, `open_canvas` leaves the current tab in place even when Obsidian focuses new tabs by default. On 1.63.0, prefer already open boards to avoid changing tabs. If background tabs are unavailable, have the user open the intended board, then confirm its exact path and bind it. Never retry against an unrelated active board. `bind_canvas` needs an initialized session. A shared connection can also share its binding. Always send the top-level `canvasPath` on parallel calls, including task checks.
 
-`list_canvases` is intentionally an indexed known-canvas list, not a full vault scan. If the user gives an exact canvas path, call `open_canvas({ path })` directly.
+Wait for each open or bind to finish before dependent calls. Writes to one board run in sequence. A series of calls is not atomic. If another editor changes a node, re-read it before updating. Pass `expectedText` to guard a text edit and wait if the node is being edited. Keep the board open until results land.
 
-If the user switches tabs manually mid-session, your next tool call targets the new tab.
+Inline reviews use the vault's local plugin data, not the media, canvas file or exported package. Live Obsidian renames move the review records; copies start empty. Rebind by exact path. Offline moves, path reuse and cross-device sync conflicts are not reconciled. A missing node is not a reason to match by coordinates, filename or caption. Deletion markers and retry receipts survive until the board is deleted. The temporary identity adapter groups stateless requests together and gives each initialized session its own public ID, which can change on reconnect. Do not count online clients as commenters or use names to infer permissions.
 
 ---
 
@@ -212,7 +235,7 @@ Toggling `Enable MCP server` starts/stops the server live, but changing `MCP por
 
 | Error | Cause |
 |-------|-------|
-| `No active canvas open in Obsidian` | No `.canvas` tab is active. Ask the user to open one. |
+| `No active canvas open in Obsidian` | No target or active canvas. Use an authorized board path. |
 | `Node not found: <id>` | Wrong id, or the node was just deleted. |
 | `Edge not found: <id>` | Wrong edgeId. |
 | `Model not found: <id>` | `modelId` isn't in the hardcoded catalogue. Typo or wrong provider prefix. |
@@ -231,9 +254,9 @@ Plugin 1.40.2 and later collapses whitespace and clips only that outgoing previe
 
 ## Task recovery and shared assets
 
-Transient network errors and HTTP 408, 429, or 5xx retry status/download checks after 5, 10, 20, 40, then 60 seconds, respecting a longer valid Retry-After. Five unsuccessful automatic retries pause checking. A successful pending response resets the consecutive error count, but not the 15-minute checking window. The window starts when a task is accepted or manually resumed and persists across restarts; elapsed time while its canvas is closed still counts. Expiry pauses even an in-flight check. A late successful result can still be saved and applied.
+Transient network errors and HTTP 408, 429, or 5xx retry status/download checks after 5, 10, 20, 40, then 60 seconds, respecting a longer valid Retry-After. Five unsuccessful automatic retries pause checking. A successful pending response resets the consecutive error count, but not the checking window (10 minutes for APIMart images, usually 15 for video and audio). The window starts when a task is accepted or manually resumed and persists across restarts; elapsed time while its canvas is closed still counts. Expiry pauses even an in-flight check. A late successful result can still be saved and applied.
 
-Retry countdowns and paused tasks stop the generating animation. Paused tasks show a large pause icon. Open **Checking details** using the information button in the top toolbar or the exclamation-mark button beside the bottom model pill to read the reason. Failed placeholders offer **Error details** in both locations. The circular arrow after the details button has the tooltip **Resume checking**; the placeholder menu and command palette also offer resume. Credentials, unknown responses and local storage errors pause immediately. Resume opens a fresh 15-minute window for the same task ID and never resubmits generation. Do not call `generate` to recover it. `status: "pending"` in MCP means retained, not necessarily actively checking; inspect `state` and `lastError`.
+Retry countdowns and paused tasks stop the generating animation. Paused tasks show a large pause icon. Open **Checking details** using the information button in the top toolbar or the exclamation-mark button beside the bottom model pill to read the reason. Failed placeholders offer **Error details** in both locations. The circular arrow after the details button has the tooltip **Resume checking**; the placeholder menu and command palette also offer resume. Credentials, unknown responses and local storage errors pause immediately. Resume opens a fresh checking window for the same task ID and never resubmits generation. Do not call `generate` to recover it. `status: "pending"` in MCP means retained, not necessarily actively checking; inspect `state` and `lastError`.
 
 SVRouter video placeholders show input preparation, reference upload/registration, waiting for reference approval, video submission, provider waiting, download and save stages. A reference-registration HTTP 502 means video submission has not started. Reference reads and gateway requests time out after 60 seconds, relay uploads after three minutes, and reference approval has a five-minute polling budget (plus an in-flight request). Video submission times out after 90 seconds without automatically replaying the POST; acceptance is uncertain in that case, so check with the provider before submitting again. Shared status requests time out after two minutes; SVRouter video downloads after three minutes. A timeout cannot cancel Obsidian's underlying HTTP operation. Pre-submission reference failures have no queued video task to resume.
 
@@ -262,3 +285,7 @@ Vidu Q4 Preview supports only first-frame and image-ref. First-frame cannot comb
 Select `keyframes` explicitly; three or more connected images otherwise infer a reference workflow. A malformed block, an unavailable image number, multiple last frames, a last frame before another entry, or more than eight intermediate frames fails before uploads and task submission. Bragi preserves a first-frame image reused as the final frame for loops. Changed image bindings also fail before submission: review thumbnails and bind the current numbers in the generator, or create a fresh prompt node.
 
 The target prompt may be empty for Kling 4.0 `first-frame` / `first-last-frame`; other modes require prompt text, which may come from a connected text/Markdown node. Keyframes requires its structural block but descriptions can be blank. Do not require a first-frame image when extending an existing video: the source video supplies the starting point, and its one optional connected image is the target last frame. Reference audio is uploaded for Kling 4.0, rather than silently omitted.
+
+## BeatAPI submission recovery (plugin 1.77.0+)
+
+Before creating a task, Bragi saves the original request and its unique submission key locally. An uncertain response resumes using exactly that request and key, within the provider's 24-hour replay window. After acceptance, only the provider task ID is queried. Use **Resume checking** rather than Generate; an intentional new generation uses a new key. A changed connection or an expired replay window pauses recovery. Check the provider history before creating a replacement. The retained queue ID stays stable; `providerTaskId` appears in task tracking once the provider confirms the task.
