@@ -16,16 +16,16 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | GPT Image 2.5 | `gpt-image-2.5` | APIMart / SVRouter | text-to-image (accepts up to 16 image refs) | `variant` (flare/sunburst), `aspectRatio` (15 + Auto), `imageSize` (1K/2K/4K), `quality` (Auto/Low/Medium/High/Extra high/Max) |
 | Muse Image (1.54.0+) | `muse-image-ext` | APIMart | text-to-image (0–9 ordered image refs) | `aspectRatio` (Auto + 7 ratios) |
 | Kling 4.0 long image (1.53.0+) | `kling-v4-long-image` | APIMart | image-ref-to-image (1–3 product images) | `length` (short/medium/long), `resolution` (1K/2K) |
-| Nano Banana Pro | `nano-banana-pro` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image | `aspectRatio` (10), `imageSize` (1K/2K/4K) |
+| Nano Banana Pro | `nano-banana-pro` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter | text-to-image | `aspectRatio` (10), `imageSize` (1K/2K/4K), `background` (Auto/Transparent on 1.67.1+) |
 | Nano Banana 2 | `nano-banana-2` | Gemini / fal.ai / TokenRouter / APIMart | text-to-image | `aspectRatio` (14), `imageSize` (512/1K/2K/4K) |
-| Nano Banana 3 (1.58.0+) | `nano-banana-3` | Gemini Developer API (paid tier) | text-to-image (optional ordered image refs) | `aspectRatio` (10), `imageSize` (1K/2K/4K) |
+| Nano Banana 3 (1.58.0+) | `nano-banana-3` | Gemini Developer API (paid tier) | text-to-image (optional ordered image refs) | `aspectRatio` (10), `imageSize` (1K/2K/4K), `background` (Auto/Transparent on 1.67.1+) |
 | Grok Imagine | `grok-imagine` | xAI / fal.ai | text-to-image, image-ref-to-image | xAI Image 2.0: `aspectRatio` (14 incl. Auto), `resolution` (1K/2K), `quality` (Low/Medium); fal.ai keeps 9 legacy ratios |
 | Midjourney | `midjourney` | Legnext / APIMart | text-to-image | `version`: `v8.2` or `niji-7`, plus `niji-8` on APIMart. Other controls depend on the selected version and provider. |
 | Luma Uni-1 | `luma-uni-1` | Luma | text-to-image, image-ref-to-image | `aspectRatio` (5) |
 | FLUX.2 Klein 9B | `flux-2-klein-9b` | BFL / Runpod / fal.ai | text-to-image, image-ref-to-image | `aspectRatio` (9), `targetLongEdge` (1K/2K/3K; Runpod/fal max 2K) |
-| Seedream 5.5 | `seedream-5.5` | BytePlus / SVRouter | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
-| Seedream 5.0 Pro | `seedream-5.0-pro` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K), `optimizeMode` (Standard/Fast) |
-| Seedream 5.0 Flash | `seedream-5.0-flash` | Volcengine / BytePlus | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K) |
+| Seedream 5.5 | `seedream-5.5` | BytePlus / SVRouter / BeatAPI (1.77.0+) | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
+| Seedream 5.0 Pro | `seedream-5.0-pro` | Volcengine / BytePlus / SVRouter (after 1.76.2) | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K), `optimizeMode` (Standard/Fast) |
+| Seedream 5.0 Flash | `seedream-5.0-flash` | Volcengine / BytePlus / SVRouter (after 1.76.2) | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K) |
 | Seedream 5.0 | `seedream-5.0` | Volcengine | text-to-image | `aspectRatio` (8), `resolution` (2K/3K) |
 | Seedream 5.0 Lite | `seedream-5.0-lite` | Volcengine / BytePlus / SVRouter | text-to-image | `aspectRatio` (8), `resolution` (2K/3K/4K) |
 | Seedream 4.5 | `seedream-4.5` | Volcengine / TokenRouter | text-to-image | `aspectRatio` (8), `resolution` (2K/4K) |
@@ -47,7 +47,9 @@ tasks and returns public result URLs, which Bragi downloads without gateway auth
 
 Seedream 5.5 uses `dola-seedream-5-5-261028`. It returns one image from text and up to 10 ordered upstream images. Use PNG (the default) with `background: "transparent"`. UHD uses explicit dimensions up to 8,294,400 pixels, including 3840 × 2160 for 16:9. Through SVRouter (`sv-seedream-5.5`, plugin 1.52.0+) the same sizes, `background`, and `output_format` apply; select SVRouter explicitly in settings.
 
-Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs. Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all Seedream models. Pro and Flash cap output at 2K and default to JPEG. Only Pro takes `optimizeMode: "fast"`.
+With BeatAPI (1.77.0+), Seedream 5.5 uses the fixed API ID `seedream-5.5`, one image per request, up to 10 ordered image references, and 1K, 1.5K or 2K. UHD, background and format controls are unavailable on this route. Enable the provider pairing explicitly.
+
+Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs. Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all Seedream models. Pro and Flash cap output at 2K and default to JPEG. Only Pro takes `optimizeMode: "fast"`. In plugin releases after 1.76.2, SVRouter (`sv-seedream-5.0-pro`, `sv-seedream-5.0-flash`) offers the same sizes and Pro speed choice; select SVRouter explicitly in settings and confirm it with `list_models`.
 
 Choose a version next to **Midjourney** in the generator, or use `params.version` with MCP. On Legnext, V8.2 Standard omits `--hd`. V8.2 HD appends `--hd` and is billed by Legnext at 1.5x the Standard rate. Explicit prompt flags take precedence over catalog parameters on Legnext.
 
@@ -57,7 +59,7 @@ FLUX.2 Klein 9B supports text-to-image and single reference image generation thr
 
 GPT Image 2 accepts ordered upstream image nodes as references while keeping MCP mode `text-to-image`; do not pass `image-ref-to-image` for this model. Through MCP, connect each image node to the prompt node with `toEnd: "arrow"`, then call `generate` on the prompt node; Bragi waits for the newly imported edge state before reading the images. When GPT Image 2 uses TokenRouter, Bragi keeps those image refs inline and uploads them as multipart files to `/v1/images/edits`; TokenRouter ModelArk Asset IDs are only for Seedance refs.
 
-Nano Banana 3 is an opt-in Gemini Developer API model available starting in Bragi Canvas 1.58.0. Use `nano-banana-3` only when `list_models` advertises it. Connect up to 14 image nodes to a prompt node and use `text-to-image`. Bragi sends the images inline in canvas order, with a combined 20 MB request limit including the encoded images and prompt. Each generation saves one final raster image. Defaults are `aspectRatio: "1:1"` and `imageSize: "1K"`.
+Nano Banana 3 is an opt-in Gemini Developer API model available starting in Bragi Canvas 1.58.0. Use `nano-banana-3` only when `list_models` advertises it. Connect up to 14 image nodes to a prompt node and use `text-to-image`. Bragi sends the images inline in canvas order, with a combined 20 MB request limit including the encoded images and prompt. Each generation saves one final raster image. Defaults are `aspectRatio: "1:1"` and `imageSize: "1K"`. Starting in 1.67.1, choose `background: "transparent"` to request a PNG with an alpha channel. Omit it or use `background: "auto"` to retain the default behavior. Only pass this parameter when `list_models` advertises it.
 
 MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions inside MuleRouter's 256–1536 px range, then submits an async CarrotHub image task internally. Qwen Image Edit Spicy uses only the first ordered upstream image. Bragi waits for completion and writes the returned image URL to the canvas.
 
@@ -67,6 +69,7 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 
 | Model | `modelId` | Providers | Modes | Key params |
 |-------|-----------|-----------|-------|-----------|
+| Seedance 2.6 (plugin 1.69.0+) | `seedance-2.6` | BytePlus / SVRouter (plugin 1.72.0+) / BeatAPI (1.77.0+) | text-to-video, first-frame, first-last-frame, image-ref, video-ref, video-edit, video-extend | `duration`, `ratio`, `resolution`, `generate_audio`, `output_format` |
 | Seedance 2.5 | `seedance-2.5` | Volcengine / BytePlus / SVRouter / APIMart (since 1.57.0) | text-to-video, first-frame, first-last-frame, image-ref, video-ref; edit and extend through Volcengine, BytePlus, or SVRouter | `duration`, `ratio`, `resolution`, `generate_audio`; `output_format` through Volcengine, BytePlus, or SVRouter |
 | Seedance 2.5 Flash (since 1.57.0) | `seedance-2.5-flash` | APIMart | text-to-video, first-frame, first-last-frame, image-ref, video-ref | `duration` (4–30s), `ratio`, `resolution` (480p/720p), `generate_audio` |
 | Seedance 2.0 | `seedance-2.0` | Volcengine / BytePlus / fal.ai / TokenRouter / Token360 / SVRouter / APIMart (since 1.57.0) | text-to-video, first-frame, image-ref, video-ref; first-last-frame through APIMart | `duration` (4–15s or Auto through existing providers), `ratio`, `resolution` (480p/720p/1080p/4k), `generate_audio` |
@@ -77,6 +80,7 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 | Wand Vega 1.5 Lite (unreleased) | `wand-vega-video-1.5-lite` | TokenHub Singapore | text-to-video, first-frame, first-last-frame, reference-to-video | `duration` (Auto or 2–30s), `ratio` (no 21:9), `resolution` (720P default) |
 | Wand Vega 1.5 Pro (unreleased) | `wand-vega-video-1.5-pro` | TokenHub Singapore | text-to-video, first-frame, first-last-frame, reference-to-video | `duration` (Auto or 4–30s), `ratio`, `resolution` (720P default) |
 | Wand Vega 1.0 Max (unreleased) | `wand-vega-video-1.0-max` | TokenHub Singapore | text-to-video, reference-to-video (audio only) | `duration` (Auto or 4–15s), `ratio`, `resolution` (720P default) |
+| Kling 4.5 Preview (1.73.0+) | `kling-4.5-preview` | APIMart (`kling-v4.5-preview`) | text-to-video, first-frame, first-last-frame | `duration` (3–45s), `resolution` (480p/1080p), `aspect_ratio` (text only); always includes audio |
 | Kling 4.0 | `kling-4.0` | APIMart | text-to-video, first-frame, first-last-frame, keyframes, image-ref, video-ref, video-edit, video-extend | `duration` (3–30s), `resolution` (720p/1080p), `aspect_ratio`, `edit_duration` (source/3–30s), `audio_setting`; always stereo audio |
 | Kling 3.0 | `kling-3.0` | Kling / Pika / APIMart / fal.ai / TokenRouter / SVRouter | provider-dependent | `duration` (5/10s), `aspect_ratio`; Pika hides the quality selector; APIMart is Motion Control only |
 | Kling 3.0 Omni | `kling-3.0-omni` | Kling / APIMart | text-to-video, first-frame, first-last-frame, image-ref, video-ref, video-edit | `duration` (3–15s), `aspect_ratio`, `mode` (std/pro/4k), `multi_shot` (default true), mode-specific audio control |
@@ -89,8 +93,12 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 | Veo 3.1 Lite | `veo-3.1-lite` | Gemini | text-to-video, first-frame (no image-ref) | same as 3.1 |
 | Grok Video | `grok-video` | xAI / fal.ai / SVRouter | provider-dependent; xAI Video 1.5 adds video-edit, fal.ai/SVRouter keep text-to-video, first-frame, image-ref, video-extend | `duration` (xAI 1–15s; extend 2–10s), `aspect_ratio` (7), `resolution` (480p/720p/1080p; image-ref max 720p) |
 | MiniMax-H3 | `minimax-h3` | APIMart / Pika | text-to-video, first-frame, first-last-frame, image-ref, video-ref | `duration` (4–15s), `resolution` (2K/768P), `aspect_ratio` (Adaptive + 6 fixed ratios), `watermark` |
+| PixVerse V7 (check list_models) | `pixverse-v7` | APIMart | text-to-video, first-frame, reference-to-video | `duration` (3–60s), `resolution` (480p/720p/1080p/2k), `aspect_ratio`, `audio` off by default |
 | Muse Video (1.53.0+) | `muse-video-ext` | APIMart | text-to-video, image-ref | `duration` (2–10s, default 10), `resolution` (720p), `aspect_ratio` (Auto + 7 ratios); output includes audio |
-| Happywan (1.55.0+) | `happywan` | Pika; DashScope and SVRouter (text, frames, references) | reference-to-video; text-to-video, first-frame, first-last-frame on DashScope and SVRouter | `duration` (2–45s or Auto), `resolution` (480p/720p/1080p), `aspect_ratio` (Adaptive or fixed), `generate_audio`, `watermark` (MCP) |
+| Muse Video 2.0 Ext (1.65.0+) | `muse-video-2-ext` | APIMart | text-to-video, first-frame, first-last-frame, image-ref | `duration` (4–30s, default 10), `resolution` (`720p`), `aspect_ratio` (Auto + 8 ratios), `generate_audio` (`true` by default or `false`) |
+| Happywan (1.55.0+) | `happywan` | Pika | reference-to-video | `duration` (2–45s or Auto), `resolution` (480p/720p/1080p), `aspect_ratio` (Adaptive or fixed), `generate_audio`, `watermark` (MCP) |
+| Happywan (1.56.0+) | `happywan` | DashScope Model Studio | text-to-video, first-frame, first-last-frame, reference-to-video | `version` (1.76.0+: `standard` or `prime`), `resolution` (480p/720p/1080p for both, plus `4k` or `4k-hdr` for Prime). |
+| Happywan (1.78.0+) | `happywan` | SVRouter (Standard only) | text-to-video, first-frame, first-last-frame, reference-to-video | `version` (standard), `duration` (2–45s or Auto), `resolution` (480p/720p/1080p), `aspect_ratio`, `generate_audio`, `watermark` (MCP) |
 | MAGI-2 | `magi-2` | Higgsfield / Pika / Sand AI when advertised | text-to-video; first-frame, first-last-frame, and reference-to-video when listed | `duration` (4–30s, default 5), `resolution` (1080p), `aspect_ratio` (21:9, 16:9, 4:3, 1:1, 3:4, 9:16), `generate_audio` (on by default), `seed` (MCP) |
 | Fast H3 Omni | `fast-h3-omni` | SVRouter | text-to-video, first-frame, first-last-frame, image-ref | `seconds` (5.875/8/10.125/12.25/14.375), `canvas` (16:9/1:1/9:16/4:3), `seed` |
 | Omni-Flash-Ext | `omni-flash-ext` | APIMart / SuChuang | text-to-video, first-frame, multi-image-ref, video-ref | `duration` (4/6/8/10s), `resolution` (720p/1080p/4k), `aspect_ratio` (16:9/9:16) |
@@ -118,6 +126,12 @@ offline client tests as proof of gateway deployment or upstream availability.
 HappyHorse 1.1 is aggregated on DashScope: the mode picks the upstream id (`happyhorse-1.1-t2v` / `-i2v` / `-r2v`, and `happyhorse-1.0-video-edit` for video-edit, because Alibaba ships no 1.1 editing build). `first-frame` takes exactly one image and ignores `ratio`; `image-ref` takes 1-9 reference images; `video-edit` takes one upstream video plus 0-5 reference images and follows the source clip's length, so it exposes neither `duration` nor `ratio`. Reference media goes up as Bragi Relay HTTPS URLs, and the model, endpoint, and API key must all belong to the region the DashScope base URL points at.
 
 xAI keeps the stable Bragi IDs `grok-imagine` and `grok-video`. Image requests use `grok-imagine-image-2.0`. The xAI video entry is aggregated: text, first-frame, and reference generation use `grok-imagine-video-1.5`, while the official edit and extension endpoints still require `grok-imagine-video` because xAI rejects those operations on 1.5. Grok Image 2.0 edits accept 1–3 ordered upstream images; Auto ratio omits `aspect_ratio` so edits follow the first image. Grok Video 1.5 text/first-frame generation supports 1080p and reference-to-video accepts 1–7 images at up to 720p. Video edit and extension each require exactly one upstream video; edit inherits duration/ratio/resolution, while extension sends only a 2–10 second extension duration. Always read the provider-effective modes and params from `list_models` because fal.ai and SVRouter keep their existing routes.
+
+Seedance 2.6 uses [BytePlus ModelArk](https://docs.byteplus.com/en/docs/modelark/seedance-2-6) model `dreamina-seedance-2-6-261215`. Enable it explicitly and use the configured BytePlus connection. It offers 720p, 1080p, and 4K, 4–30 seconds or Auto, and MP4 or MOV. It does not offer 480p or Draft. Use Adaptive for frame, edit and extend modes and Auto duration for edit. It accepts up to 30 images, 10 videos and 10 audio references. Reference video and audio each have a total 30-second limit. Bragi selects the upstream reference/edit/extend operation from the requested mode; still write an explicit edit/extend instruction.
+
+Starting in plugin 1.72.0, Seedance 2.6 can also run through SVRouter (`sv-seedance-2.6`) after the user enables that pairing. It has the same modes, resolutions, durations, formats and reference limits as BytePlus. The gateway refuses 480p and Draft before charging. 4K runs one task at a time per gateway account, so further 4K tasks wait in the provider queue.
+
+BeatAPI (1.77.0+) offers Seedance 2.6 at 720p, 1080p or 4K, with 4–30 whole seconds, audio on or off, and MP4 output. Video edit retains the source duration; video extension generates the requested continuation length. No Draft or format option. Reference video duration contributes to billed seconds. Use the provider-effective options from `list_models`.
 
 Seedance 2.5 uses upstream model `doubao-seedance-2-5-260628` on Volcengine, `dreamina-seedance-2-5-260628` on BytePlus, and `sv-seedance-2.5` through SVRouter. It accepts up to 30 reference images, 10 reference videos, and 10 reference audio clips; audio-only reference generation is supported by selecting `video-ref`. First-frame and first-last-frame modes require exactly one or two ordered upstream images and cannot be mixed with other reference media. Video edit and video extend require an upstream video. First-frame, first-last-frame, video-edit, and video-extend require `ratio: "adaptive"`; video-edit also requires `duration: "-1"` (Auto). Other tasks accept Auto or 4–30 seconds. MOV output is saved with a `.mov` extension.
 
@@ -170,7 +184,7 @@ Pika MiniMax-H3 uses the same Bragi model ID and five modes, routed to Pika's te
 
 Happywan on Pika accepts a prompt and ordered image, video, or audio references. A prompt with audio alone also works. Cite references as `Image 1`, `Video 1`, and `Audio 1`. Use `reference-to-video`. Maximum counts are 50 images, 10 videos, and 10 audio clips, with video and audio each totaling up to 45 seconds and at least two seconds per clip.
 
-DashScope Model Studio is an opt-in route for the same Happywan model. With its matching regional workspace connection, use `text-to-video`, `first-frame`, `first-last-frame`, or mixed `reference-to-video`. Connect only one or two images for frame modes, which use Adaptive ratio. Other modes support the existing ratio control. Use 480p/720p/1080p and 2–45 seconds or Auto. The plugin does not expose Prime, tail-only, editing, or extension for this pairing. Pika remains reference-only. SVRouter (`sv-happywan`, unreleased) is a further opt-in route to the same Model Studio API with the same modes and limits; the gateway holds the Model Studio key.
+DashScope Model Studio is an opt-in route for the same Happywan model. With its matching regional workspace connection, use `text-to-video`, `first-frame`, `first-last-frame`, or mixed `reference-to-video`. Connect only one or two images for frame modes, which use Adaptive ratio. Other modes support the existing ratio control. Use 480p/720p/1080p and 2–45 seconds or Auto. Starting in plugin 1.76.0, select `version: "standard"` or `version: "prime"` independently of resolution. Both support 480p/720p/1080p. Prime additionally supports `resolution: "4k"` (SDR) or `resolution: "4k-hdr"` (HDR), which save 10-bit HEVC MP4. Without `version`, 4K requests still use Prime and lower resolutions use Standard. Check Prime access in the configured region before using either 4K option. Tail-only, editing, and extension are not exposed. Pika remains reference-only and does not offer these 4K options. SVRouter is opt-in starting in 1.78.0 and maps to the gateway's Standard Happywan route (`sv-happywan`). It shares the four modes and reference limits, but only exposes `standard` and 480p/720p/1080p. Use direct DashScope for Prime and 4K. Once a task ID is accepted, wait for it or use **Resume checking** after ten minutes; never submit a second task to recover the first.
 
 Starting with plugin 1.55.0, Pika is an additional opt-in route for MAGI-2; it does not replace Higgsfield. Use the existing canvas modes and the usual `@Image1`, `@Video1`, and `@Audio1` citations for reference-to-video. Explicitly select reference-to-video when one or two images are style or subject references rather than frame controls. Pika limits video and audio each to 30 seconds total and two seconds minimum per clip. No PDF references for generation.
 
@@ -266,6 +280,7 @@ The user has to configure at least one provider key and connect that provider to
 - DashScope key → Qwen Voice audio + Qwen 3.6 Plus text (native multimodal)
 - xAI key → Grok text/image/video/TTS
 - APIMart key → GPT Image 2, GPT Image 2 (Official), GPT Image 2.5, GPT-5.5, GPT-5.5 Pro, Kling 3.0 Omni, Kling 4.0, MiniMax-H3, Omni-Flash-Ext, Vidu Q4 Preview (plugin 1.45.0), and the five Seedance pairings (since 1.57.0)
+- BeatAPI key → opt-in Seedance 2.6 and Seedream 5.5. See recovery guidance before retrying a paused submission.
 - SVRouter key → gateway `sv-*` routes for GPT Image 2 / GPT Image 2 (Official), selected image/video/audio models, and GPT-5.5 text. The stored settings key remains `svnewapi` for compatibility.
 - BFL key → FLUX.2 Klein 9B image generation
 - Runpod or fal.ai key → FLUX.2 Klein 9B image generation with provider-specific long-edge limits
@@ -278,6 +293,10 @@ The user has to configure at least one provider key and connect that provider to
 - Legnext key → Midjourney V8.2 / niji 7
 
 
+### Kling 4.5 Preview (plugin 1.73.0)
+
+Enable the APIMart pairing explicitly, then confirm it in `list_models`. All modes need prompt text. Connect exactly one image for `first-frame`, or two in first-to-last order for `first-last-frame`. The output follows the first frame's ratio in both image modes; only the text mode accepts an aspect ratio. Reference video, reference audio, editing and extension are not available.
+
 ### Kling 4.0 (plugin 1.45.0)
 
 Plugin 1.45.0 adds `kling-4.0` through APIMart (`kling-v4`). Enable the model and connect it to APIMart explicitly. The eight Bragi modes separate frame controls from reference generation, editing, and extension. Do not send Kling 3 parameters such as `mode`, `multi_shot`, `multi_prompt`, `element_list`, `negative_prompt`, `sound`, or `audio`.
@@ -285,6 +304,10 @@ Plugin 1.45.0 adds `kling-4.0` through APIMart (`kling-v4`). Enable the model an
 First-frame and first-last-frame use exactly one or two images and allow an empty prompt. Keyframes uses a `[Keyframes]` block with one first frame, up to eight intermediate frames and an optional last frame (ten frame entries total). Frame modes reject video/audio references. Reference generation permits ten images, five videos totaling at most 30 seconds, and three audio clips of 5–30 seconds each, with fifteen references total. Use `image-ref` for images with optional audio; use `video-ref` for videos with optional images/audio or for audio-only generation. A single reference image is sent explicitly as a reference, never as a first frame.
 
 Editing requires one source video of at least three seconds, may add ten reference images, and defaults to the source duration and ratio with original audio. Set `edit_duration` to a whole number from 3 through 30 to override source length. Source videos longer than 30 seconds are trimmed upstream. Extension requires one source video and permits one target ending image; its `duration` is the added segment and the result includes the original clip. Extension inherits framing and audio handling. `audio_setting` applies to editing and video references: `default`, `origin`, or `auto`. All outputs include stereo audio; muting generation is unsupported.
+
+## APIMart image tasks
+
+From 1.76.2, Nano Banana Pro and 2, GPT Image 2, Official, 2.5 and 2.6, Kling 4.0 long image and Muse Image support the same saved task recovery as Midjourney. When APIMart returns a task ID, use **Resume checking** after a ten-minute pause. Immediate image responses skip the queue.
 
 ## APIMart Muse Image (1.54.0+)
 
@@ -297,3 +320,7 @@ The only generation parameter is `aspectRatio`. Its values are `auto` (default),
 Muse Video requires a prompt and supports text only or 1–9 ordered reference images, up to 11 MiB in original total size, with no video, audio, or PDF references. Auto omits the aspect-ratio field. One or two images remain ordinary references, not explicit video frames. Actual output dimensions follow the delivered asset.
 
 Kling 4.0 long image supports the ecommerce product-page workflow only. Connect one to three product images to a prompt node. Each task produces one tall PNG; `resolution` selects its width tier (default 1K) and `length` (default medium) influences height. Webpage mode and reference roles are not supported. Enable these models explicitly and confirm that they appear in `list_models`.
+
+### PixVerse V7 on APIMart
+
+Enable PixVerse V7 through APIMart before using it. Use text-to-video with a prompt, first-frame with exactly one image, or reference-to-video (Fusion) with up to 30 JPEG/PNG/WebP images, five MP4/MOV videos, and five MP3/M4A/WAV/AAC audio clips. Cite references in their connected order using @Image1, @Video1, and @Audio1. Each clip must be at least three seconds; the video and audio totals are each limited to 30 seconds. Audio-only Fusion and first-frame allow an empty prompt; other modes require one. To use one image as a visual guide rather than the opening frame, select Fusion explicitly. First-frame inherits its aspect ratio. The optional output audio switch is independent of audio input.
