@@ -23,7 +23,7 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | Midjourney | `midjourney` | Legnext / APIMart | text-to-image | `version`: `v8.2` or `niji-7`, plus `niji-8` on APIMart. Other controls depend on the selected version and provider. |
 | Luma Uni-1 | `luma-uni-1` | Luma | text-to-image, image-ref-to-image | `aspectRatio` (5) |
 | FLUX.2 Klein 9B | `flux-2-klein-9b` | BFL / Runpod / fal.ai | text-to-image, image-ref-to-image | `aspectRatio` (9), `targetLongEdge` (1K/2K/3K; Runpod/fal max 2K) |
-| Seedream 5.5 | `seedream-5.5` | BytePlus / SVRouter | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
+| Seedream 5.5 | `seedream-5.5` | BytePlus / SVRouter / BeatAPI (1.77.0+) | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
 | Seedream 5.0 Pro | `seedream-5.0-pro` | Volcengine / BytePlus / SVRouter (after 1.76.2) | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K), `optimizeMode` (Standard/Fast) |
 | Seedream 5.0 Flash | `seedream-5.0-flash` | Volcengine / BytePlus / SVRouter (after 1.76.2) | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K) |
 | Seedream 5.0 | `seedream-5.0` | Volcengine | text-to-image | `aspectRatio` (8), `resolution` (2K/3K) |
@@ -47,6 +47,8 @@ tasks and returns public result URLs, which Bragi downloads without gateway auth
 
 Seedream 5.5 uses `dola-seedream-5-5-261028`. It returns one image from text and up to 10 ordered upstream images. Use PNG (the default) with `background: "transparent"`. UHD uses explicit dimensions up to 8,294,400 pixels, including 3840 × 2160 for 16:9. Through SVRouter (`sv-seedream-5.5`, plugin 1.52.0+) the same sizes, `background`, and `output_format` apply; select SVRouter explicitly in settings.
 
+With BeatAPI (1.77.0+), Seedream 5.5 uses the fixed API ID `seedream-5.5`, one image per request, up to 10 ordered image references, and 1K, 1.5K or 2K. UHD, background and format controls are unavailable on this route. Enable the provider pairing explicitly.
+
 Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordered upstream image refs. Lite and 4.5 accept up to 14. Keep MCP mode `text-to-image` for all Seedream models. Pro and Flash cap output at 2K and default to JPEG. Only Pro takes `optimizeMode: "fast"`. In plugin releases after 1.76.2, SVRouter (`sv-seedream-5.0-pro`, `sv-seedream-5.0-flash`) offers the same sizes and Pro speed choice; select SVRouter explicitly in settings and confirm it with `list_models`.
 
 Choose a version next to **Midjourney** in the generator, or use `params.version` with MCP. On Legnext, V8.2 Standard omits `--hd`. V8.2 HD appends `--hd` and is billed by Legnext at 1.5x the Standard rate. Explicit prompt flags take precedence over catalog parameters on Legnext.
@@ -67,7 +69,7 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 
 | Model | `modelId` | Providers | Modes | Key params |
 |-------|-----------|-----------|-------|-----------|
-| Seedance 2.6 (plugin 1.69.0+) | `seedance-2.6` | BytePlus / SVRouter (plugin 1.72.0+) | text-to-video, first-frame, first-last-frame, image-ref, video-ref, video-edit, video-extend | `duration`, `ratio`, `resolution`, `generate_audio`, `output_format` |
+| Seedance 2.6 (plugin 1.69.0+) | `seedance-2.6` | BytePlus / SVRouter (plugin 1.72.0+) / BeatAPI (1.77.0+) | text-to-video, first-frame, first-last-frame, image-ref, video-ref, video-edit, video-extend | `duration`, `ratio`, `resolution`, `generate_audio`, `output_format` |
 | Seedance 2.5 | `seedance-2.5` | Volcengine / BytePlus / SVRouter / APIMart (since 1.57.0) | text-to-video, first-frame, first-last-frame, image-ref, video-ref; edit and extend through Volcengine, BytePlus, or SVRouter | `duration`, `ratio`, `resolution`, `generate_audio`; `output_format` through Volcengine, BytePlus, or SVRouter |
 | Seedance 2.5 Flash (since 1.57.0) | `seedance-2.5-flash` | APIMart | text-to-video, first-frame, first-last-frame, image-ref, video-ref | `duration` (4–30s), `ratio`, `resolution` (480p/720p), `generate_audio` |
 | Seedance 2.0 | `seedance-2.0` | Volcengine / BytePlus / fal.ai / TokenRouter / Token360 / SVRouter / APIMart (since 1.57.0) | text-to-video, first-frame, image-ref, video-ref; first-last-frame through APIMart | `duration` (4–15s or Auto through existing providers), `ratio`, `resolution` (480p/720p/1080p/4k), `generate_audio` |
@@ -127,6 +129,8 @@ xAI keeps the stable Bragi IDs `grok-imagine` and `grok-video`. Image requests u
 Seedance 2.6 uses [BytePlus ModelArk](https://docs.byteplus.com/en/docs/modelark/seedance-2-6) model `dreamina-seedance-2-6-261215`. Enable it explicitly and use the configured BytePlus connection. It offers 720p, 1080p, and 4K, 4–30 seconds or Auto, and MP4 or MOV. It does not offer 480p or Draft. Use Adaptive for frame, edit and extend modes and Auto duration for edit. It accepts up to 30 images, 10 videos and 10 audio references. Reference video and audio each have a total 30-second limit. Bragi selects the upstream reference/edit/extend operation from the requested mode; still write an explicit edit/extend instruction.
 
 Starting in plugin 1.72.0, Seedance 2.6 can also run through SVRouter (`sv-seedance-2.6`) after the user enables that pairing. It has the same modes, resolutions, durations, formats and reference limits as BytePlus. The gateway refuses 480p and Draft before charging. 4K runs one task at a time per gateway account, so further 4K tasks wait in the provider queue.
+
+BeatAPI (1.77.0+) offers Seedance 2.6 at 720p, 1080p or 4K, with 4–30 whole seconds, audio on or off, and MP4 output. Video edit retains the source duration; video extension generates the requested continuation length. No Draft or format option. Reference video duration contributes to billed seconds. Use the provider-effective options from `list_models`.
 
 Seedance 2.5 uses upstream model `doubao-seedance-2-5-260628` on Volcengine, `dreamina-seedance-2-5-260628` on BytePlus, and `sv-seedance-2.5` through SVRouter. It accepts up to 30 reference images, 10 reference videos, and 10 reference audio clips; audio-only reference generation is supported by selecting `video-ref`. First-frame and first-last-frame modes require exactly one or two ordered upstream images and cannot be mixed with other reference media. Video edit and video extend require an upstream video. First-frame, first-last-frame, video-edit, and video-extend require `ratio: "adaptive"`; video-edit also requires `duration: "-1"` (Auto). Other tasks accept Auto or 4–30 seconds. MOV output is saved with a `.mov` extension.
 
@@ -275,6 +279,7 @@ The user has to configure at least one provider key and connect that provider to
 - DashScope key → Qwen Voice audio + Qwen 3.6 Plus text (native multimodal)
 - xAI key → Grok text/image/video/TTS
 - APIMart key → GPT Image 2, GPT Image 2 (Official), GPT Image 2.5, GPT-5.5, GPT-5.5 Pro, Kling 3.0 Omni, Kling 4.0, MiniMax-H3, Omni-Flash-Ext, Vidu Q4 Preview (plugin 1.45.0), and the five Seedance pairings (since 1.57.0)
+- BeatAPI key → opt-in Seedance 2.6 and Seedream 5.5. See recovery guidance before retrying a paused submission.
 - SVRouter key → gateway `sv-*` routes for GPT Image 2 / GPT Image 2 (Official), selected image/video/audio models, and GPT-5.5 text. The stored settings key remains `svnewapi` for compatibility.
 - BFL key → FLUX.2 Klein 9B image generation
 - Runpod or fal.ai key → FLUX.2 Klein 9B image generation with provider-specific long-edge limits

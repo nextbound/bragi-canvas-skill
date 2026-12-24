@@ -7,7 +7,7 @@ description: Drive an Obsidian Canvas as a node-based AI generation pipeline via
 
 Bragi Canvas turns an Obsidian `.canvas` file into a node-based AI generation pipeline: text nodes become prompts, arrows become data flow, and calling `generate` grows a new image / video / text / audio node next to the source. This skill is how an AI agent drives that pipeline through the plugin's MCP server.
 
-Current skill target: Bragi Canvas plugin **1.76.2**.
+Current skill target: Bragi Canvas plugin **1.77.0**.
 
 Read `get_upstream.mediaRefs` to see images, videos and audio in row order. Labels such as `@img1`, `@vid1` and `@aud1` count each type separately. Inspect `textRefs` for the order of connected cards and Markdown notes.
 
@@ -174,6 +174,7 @@ Full parameter schemas, return shapes, and examples live in `references/tools.md
 - For **video and async audio such as Mureka or Sonilo Music**: use `list_pending_tasks` / `get_task_status` — they surface the persistent TaskQueue. Inspect `state`: retrying or paused tasks remain in the queue. Five failed automatic retries or the checking window (usually 15 minutes) pauses checks and stops the animation; **Resume checking** retains the accepted task ID. When a task disappears, inspect the placeholder node: it's either been replaced by a real file node (success) or coloured red with an error message (failure).
 - For **images without a saved task ID, text and synchronous audio**: no task appears in the queue. Re-read the placeholder node with `get_node(placeholderId)` after a short wait — a file/text node means success, a red node means failure. Most finish in seconds, but SV NewAPI image routes can poll internally for several minutes (up to 10 minutes), so check the placeholder at measured intervals.
 - For **Seed Audio 1.5**, follow the prompt node's outgoing edges when the synchronous placeholder clears. One request can create several audio file nodes with new IDs. Plugin 1.50.0 and later also save a finished video for prompted video voice-over and translated dubbing.
+- For **BeatAPI image and video tasks** in 1.77.0+, the original submission is saved before the POST. Use **Resume checking** for an unconfirmed receipt or paused task; do not call Generate to recover an existing job. A stable queue ID is returned, along with the provider task ID when known.
 - For **APIMart images with a task ID** from 1.76.2 (Midjourney from 1.76.1), use `list_pending_tasks` and `get_task_status`. Checks pause after 10 minutes. Use **Resume checking** on the original node, then follow the prompt node's outgoing edges when the image placeholder clears. Each image candidate is a separate file node.
 
 **Models are not free text.** Always call `list_models` first to discover which models are actually connected in settings (it filters by available API keys and explicit provider-model connections), and what **modes and params the active provider accepts** — the entry is provider-scoped, so a model's modes/params there can be a subset of the catalogue (e.g. MuleRouter `wan-2.7` is `first-frame` only, with no `ratio`). For `type: "text"`, also read which upstream media kinds the active provider supports via `supportedInputs` / `unsupportedInputs`. Never guess a `modelId`, mode, or param.
