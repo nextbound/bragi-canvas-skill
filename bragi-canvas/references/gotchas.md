@@ -172,7 +172,7 @@ From 1.76.2 every APIMart image request that returns a task ID uses the saved qu
 
 ## APIMart Midjourney results and parameters
 
-Select a version from the active provider's `list_models` entry. Niji 8 requires APIMart. When an older canvas selection points at a version not offered by the active provider, the generator displays that provider's default version. An explicit unsupported MCP version returns an error before submission.
+Select a version from the active provider's `list_models` entry. Niji 8 and V9 require APIMart. V9 only accepts Fast for Imagine; HD and Thinking can be combined, and both may increase cost. Draft is not supported in V9. When an older canvas selection points at a version not offered by the active provider, the generator displays that provider's default version. An explicit unsupported MCP version returns an error before submission.
 
 APIMart structured fields take precedence over matching prompt flags. Use the Bragi count control for multiple requests. Each Imagine request can return several image candidates. From 1.76.1 the accepted task appears in `list_pending_tasks` with `outputType: "image"`. Checks pause after ten minutes. Reopen the original canvas and use **Resume checking**. For a 600-second timeout saved by an older version, right-click that failed node and choose **Resume checking**. If checking or downloading fails, use the APIMart task ID in the error to check the existing job before submitting another request. APIMart's hosted result links are available for 72 hours.
 
