@@ -20,7 +20,7 @@ Model IDs below are exact strings to pass as `modelId` in `generate`.
 | Nano Banana 2 | `nano-banana-2` | Gemini / fal.ai / TokenRouter / APIMart / SVRouter (1.79.0+) | text-to-image | `aspectRatio` (14), `imageSize` (512/1K/2K/4K) |
 | Nano Banana 3 (1.58.0+) | `nano-banana-3` | Gemini Developer API (paid tier) / SVRouter (1.79.0+) | text-to-image (optional ordered image refs) | `aspectRatio` (10), `imageSize` (1K/2K/4K), `background` (Auto/Transparent on direct Gemini only) |
 | Grok Imagine | `grok-imagine` | xAI / fal.ai | text-to-image, image-ref-to-image | xAI Image 2.0: `aspectRatio` (14 incl. Auto), `resolution` (1K/2K), `quality` (Low/Medium); fal.ai keeps 9 legacy ratios |
-| Midjourney | `midjourney` | Legnext / APIMart | text-to-image | `version`: `v8.2` or `niji-7`, plus `niji-8` on APIMart. Other controls depend on the selected version and provider. |
+| Midjourney | `midjourney` | Legnext / APIMart | text-to-image | `version`: `v8.2` or `niji-7`, plus `niji-8` and `v9` on APIMart. Other controls depend on the selected version and provider. |
 | Luma Uni-1 | `luma-uni-1` | Luma | text-to-image, image-ref-to-image | `aspectRatio` (5) |
 | FLUX.2 Klein 9B | `flux-2-klein-9b` | BFL / Runpod / fal.ai | text-to-image, image-ref-to-image | `aspectRatio` (9), `targetLongEdge` (1K/2K/3K; Runpod/fal max 2K) |
 | Seedream 5.5 | `seedream-5.5` | BytePlus / SVRouter / BeatAPI (1.77.0+) | text-to-image (accepts up to 10 image refs) | `aspectRatio` (8), `resolution` (1K/1.5K/2K/UHD), `background` (auto/transparent/opaque), `output_format` (png/jpeg) |
@@ -53,7 +53,7 @@ Seedream 5.0 Pro and Flash each produce one image from text plus up to 10 ordere
 
 Choose a version next to **Midjourney** in the generator, or use `params.version` with MCP. On Legnext, V8.2 Standard omits `--hd`. V8.2 HD appends `--hd` and is billed by Legnext at 1.5x the Standard rate. Explicit prompt flags take precedence over catalog parameters on Legnext.
 
-On APIMart, V8.2 and niji 8 offer Standard or HD, Relax or Fast, and Default or Raw. Niji 7 also offers Turbo. To use ordered upstream images as style references, pass `reference_kind: "style"`. The default `"image"` treats them as image prompts. APIMart saves the returned candidates separately on the canvas.
+On APIMart, V8.2 and niji 8 offer Standard or HD, Relax or Fast, and Default or Raw. Niji 7 also offers Turbo. V9 (1.81.0+) supports Fast only, Standard or HD, and an independent Thinking control (`thinking: "on"`), which increases cost. To use ordered upstream images as style references, pass `reference_kind: "style"`. The default `"image"` treats them as image prompts. APIMart saves the returned candidates separately on the canvas.
 
 FLUX.2 Klein 9B supports text-to-image and single reference image generation through BFL, Runpod, or fal.ai. BFL accepts up to 3K long edge; Runpod and fal.ai are capped at 2K. Steps, guidance and safety settings use fixed provider defaults and are not exposed as parameters.
 
