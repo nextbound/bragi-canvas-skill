@@ -7,11 +7,11 @@ description: Drive an Obsidian Canvas as a node-based AI generation pipeline via
 
 Bragi Canvas turns an Obsidian `.canvas` file into a node-based AI generation pipeline: text nodes become prompts, arrows become data flow, and calling `generate` grows a new image / video / text / audio node next to the source. This skill is how an AI agent drives that pipeline through the plugin's MCP server.
 
-Current skill target: Bragi Canvas plugin **1.81.0**.
+Current skill target: Bragi Canvas plugin **1.82.0**.
 
 Read `get_upstream.mediaRefs` to see images, videos and audio in row order. Labels such as `@img1`, `@vid1` and `@aud1` count each type separately. Inspect `textRefs` for the order of connected cards and Markdown notes.
 
-Use MAGI-2 when `list_models` advertises `magi-2` and the intended provider. Plugin 1.55.0 adds Pika as an opt-in route alongside Higgsfield. Check the advertised modes before generating.
+Use MAGI-2 when `list_models` advertises `magi-2` and the intended provider. Plugin 1.55.0 adds Pika as an opt-in route alongside Higgsfield. MachGen is an additional opt-in route for MAGI-2 and the separate MAGI-2.5 (`magi-2.5`) model. Check the advertised modes and provider-specific parameters before generating.
 
 Plugin 1.45.0 support: Wan 3.0 `variant: prime` and APIMart Vidu Q4 Preview. Use these only when `list_models` advertises them. Vidu first-frame allows an empty text node with exactly one upstream image; reference-image mode requires text.
 
