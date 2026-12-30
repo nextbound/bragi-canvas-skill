@@ -194,6 +194,8 @@ MAGI-2 reads the target and connected text nodes. Text-to-video requires a promp
 
 When the active provider is Sand AI, MAGI-2 supports only text-to-video and general image-reference video. Both require prompt text. Connect one to ten images as general references, not first or last frames; video, audio and PDF reference files are not supported on this route. Resume checks on the existing task rather than submitting again.
 
+MachGen exposes the existing `magi-2` model and the distinct `magi-2.5` model. Use `provider: "machgen"` only when advertised. MAGI-2 supports 540p, 720p, and 1080p; MAGI-2.5 supports 1080p. Duration is 4–30 seconds or Smart (`-1`) at 1080p. The ratio includes Adaptive; 540p/720p adaptive requires an image. At lower resolutions, prompt text is required in every mode. At 1080p, only first-frame and first-last-frame may omit the prompt. Reference-to-video requires a prompt and at least one reference; limits are 10 images/5 videos/5 audio for MAGI-2 and 50/10/10 for MAGI-2.5. Both accept MP4/MOV videos and WAV/MP3 audio, each 2–30 seconds; MAGI-2 additionally limits each modality to 30 seconds total. Use the existing reference citations and resume checks on the same task if interrupted.
+
 
 ---
 

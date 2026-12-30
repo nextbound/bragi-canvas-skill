@@ -100,7 +100,8 @@ MuleRouter Z-Image Spicy maps the selected `aspectRatio` to fixed dimensions ins
 | Happywan (1.55.0+) | `happywan` | Pika | reference-to-video | `duration` (2–45s or Auto), `resolution` (480p/720p/1080p), `aspect_ratio` (Adaptive or fixed), `generate_audio`, `watermark` (MCP) |
 | Happywan (1.56.0+) | `happywan` | DashScope Model Studio | text-to-video, first-frame, first-last-frame, reference-to-video | `version` (1.76.0+: `standard` or `prime`), `resolution` (480p/720p/1080p for both, plus `4k` or `4k-hdr` for Prime). |
 | Happywan (1.78.0+) | `happywan` | SVRouter (Standard only) | text-to-video, first-frame, first-last-frame, reference-to-video | `version` (standard), `duration` (2–45s or Auto), `resolution` (480p/720p/1080p), `aspect_ratio`, `generate_audio`, `watermark` (MCP) |
-| MAGI-2 | `magi-2` | Higgsfield / Pika / Sand AI when advertised | text-to-video; first-frame, first-last-frame, and reference-to-video when listed | `duration` (4–30s, default 5), `resolution` (1080p), `aspect_ratio` (21:9, 16:9, 4:3, 1:1, 3:4, 9:16), `generate_audio` (on by default), `seed` (MCP) |
+| MAGI-2 | `magi-2` | Higgsfield / Pika / Sand AI / MachGen when advertised | text-to-video; first-frame, first-last-frame, and reference-to-video when listed | `duration` (4–30s, default 5), `resolution` (1080p), `aspect_ratio` (21:9, 16:9, 4:3, 1:1, 3:4, 9:16), `generate_audio` (on by default), `seed` (MCP) |
+| MAGI-2.5 | `magi-2.5` | MachGen | text-to-video; first-frame; first-last-frame; reference-to-video | `duration` (4–30s or Smart), `resolution` (1080p), `aspect_ratio` (including adaptive), `generate_audio`, `seed` (MCP) |
 | Fast H3 Omni | `fast-h3-omni` | SVRouter | text-to-video, first-frame, first-last-frame, image-ref | `seconds` (5.875/8/10.125/12.25/14.375), `canvas` (16:9/1:1/9:16/4:3), `seed` |
 | Omni-Flash-Ext | `omni-flash-ext` | APIMart / SuChuang | text-to-video, first-frame, multi-image-ref, video-ref | `duration` (4/6/8/10s), `resolution` (720p/1080p/4k), `aspect_ratio` (16:9/9:16) |
 
@@ -193,6 +194,8 @@ Starting with plugin 1.55.0, Pika is an additional opt-in route for MAGI-2; it d
 
 When the active provider is Sand AI, MAGI-2 supports only text-to-video and general image-reference video. Both require prompt text. Connect one to ten images as general references, not first or last frames; video, audio and PDF reference files are not supported on this route. Resume checks on the existing task rather than submitting again.
 
+MachGen exposes the existing `magi-2` model and the distinct `magi-2.5` model. Use `provider: "machgen"` only when advertised. MAGI-2 supports 540p, 720p, and 1080p; MAGI-2.5 supports 1080p. Duration is 4–30 seconds or Smart (`-1`) at 1080p. The ratio includes Adaptive; 540p/720p adaptive requires an image. At lower resolutions, prompt text is required in every mode. At 1080p, only first-frame and first-last-frame may omit the prompt. Reference-to-video requires a prompt and at least one reference; limits are 10 images/5 videos/5 audio for MAGI-2 and 50/10/10 for MAGI-2.5. Both accept MP4/MOV videos and WAV/MP3 audio, each 2–30 seconds; MAGI-2 additionally limits each modality to 30 seconds total. Use the existing reference citations and resume checks on the same task if interrupted.
+
 
 Kling 3.0 Omni uses the native Kling `/v1/videos/omni-video` endpoint or APIMart's `/v1/videos/generations` endpoint with the same upstream model ID, `kling-v3-omni`. Ordered upstream images map to first/last frame roles in `first-frame` and `first-last-frame`; `image-ref` sends up to 7 reference images and automatically adds missing `<<<image_N>>>` prompt references. `video-ref` sends one feature reference video. `video-edit` sends one base video, may also include ordinary reference images, adds any missing `<<<image_N>>>` references, and follows the base video's duration. Native Kling accepts up to 4 reference images when a video is present; APIMart sends video-edit references through `image_urls`. Connected media is uploaded to temporary HTTPS URLs. The generator bar exposes intelligent multi-shot as `Multi shots` by default, with `Single shot` as the alternative; generated audio is labeled `Audio On` / `Audio Off`. Advanced provider calls may also pass custom `multi_prompt` shot lists and subject-list payloads.
 
@@ -275,6 +278,7 @@ The user has to configure at least one provider key and connect that provider to
 - Token360 key → Seedance 2.0 / 2.0 Fast via `https://api.token360.ai/v1` (+ optional Asset group ID for RealFace / Virtual Portrait image refs)
 - Kling AK+SK → Kling 2.6 / 3.0 / 3.0 Omni native
 - Pika key → Kling 3.0 aggregated routes
+- MachGen API key (from https://www.machgen.ai/docs/rest_api) → MAGI-2 and MAGI-2.5 video, opt-in
 - Higgsfield key (`key-id:secret` in a single field) → MAGI-2 video (text-to-video in plugin 1.47.0; check `list_models` for frame and reference modes)
 - fal.ai key → fal-ai/* variants of almost everything (universal fallback)
 - TokenRouter key → selected text/image/video models via `https://api.tokenrouter.com/v1` (+ optional ModelArk Asset group ID for Seedance `asset://...` refs)
